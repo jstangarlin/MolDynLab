@@ -4846,11 +4846,12 @@ const smoothArray = PlotMDModules.Core.smoothArray;
 const hexToRgba = PlotMDModules.Core.hexToRgba;
 
 function setViewMode(mode, btn) {
-  state.viewMode = mode;
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('chartWrapper').style.display = mode === 'table' ? 'none' : 'flex';
-  document.getElementById('tableWrapper').style.display = mode === 'table' ? 'block' : 'none';
+  state.viewMode = ['main', 'dist', 'table'].includes(mode) ? mode : 'main';
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === state.viewMode);
+  });
+  document.getElementById('chartWrapper').style.display = state.viewMode === 'table' ? 'none' : 'flex';
+  document.getElementById('tableWrapper').style.display = state.viewMode === 'table' ? 'block' : 'none';
   renderAll();
 }
 
@@ -5144,6 +5145,12 @@ function aggregateBySystem(datasets) {
 }
 
 function renderAll() {
+  if (!['main', 'dist', 'table'].includes(state.viewMode)) state.viewMode = 'main';
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.view === state.viewMode);
+  });
+  document.getElementById('chartWrapper').style.display = state.viewMode === 'table' ? 'none' : 'flex';
+  document.getElementById('tableWrapper').style.display = state.viewMode === 'table' ? 'block' : 'none';
   const type = document.getElementById('analysisType').value;
   syncContactTextExportButton();
   const datasets = getDatasetsForType(type);
@@ -5437,12 +5444,13 @@ function exportContactsTXT() {
 
 function buildTracesForMetric(type, groups, options = {}) {
   const {
-    viewMode = 'main',
+    viewMode: requestedViewMode = 'main',
     showLegend = true,
     xaxis = 'x',
     yaxis = 'y',
     legendGroupPrefix = ''
   } = options;
+  const viewMode = requestedViewMode === 'dist' ? 'dist' : 'main';
 
   const smoothWin = Math.max(1, parseInt(document.getElementById('smoothWindow').value, 10) || 1);
   const showStd = document.getElementById('showStdBand').checked;
@@ -5452,53 +5460,6 @@ function buildTracesForMetric(type, groups, options = {}) {
   const repWidth = parseFloat(document.getElementById('repWidth').value) || 0.9;
   const traces = [];
   if (groups.length === 0) return traces;
-
-  if (viewMode === 'diff') {
-    if (groups.length < 2) return traces;
-    const refId = document.getElementById('diffRefSystem').value;
-    const base = groups.find(g => g.id === refId) || groups[0];
-    const baseStyle = state.systemStyles[base.system] || {label: base.system, color: '#2563eb'};
-    groups.forEach(target => {
-      if (target.id === base.id) return;
-      if (target.chain !== base.chain) return;
-      const targetStyle = state.systemStyles[target.system] || {label: target.system, color: '#dc2626'};
-      let x = [];
-      let baseValues = [];
-      let targetValues = [];
-      if (type === 'rmsf' || type === 'contacts') {
-        const targetMap = new Map(target.x.map((value, i) => [coordinateKey(value), target.mean[i]]));
-        const common = base.x.filter(value => targetMap.has(coordinateKey(value)));
-        x = common;
-        baseValues = common.map(value => base.mean[base.x.findIndex(v => coordinateKey(v) === coordinateKey(value))]);
-        targetValues = common.map(value => targetMap.get(coordinateKey(value)));
-      } else {
-        const lo = Math.max(base.x[0], target.x[0]);
-        const hi = Math.min(base.x[base.x.length - 1], target.x[target.x.length - 1]);
-        const baseGrid = base.x.filter(value => value >= lo - 1e-9 && value <= hi + 1e-9);
-        const targetGrid = target.x.filter(value => value >= lo - 1e-9 && value <= hi + 1e-9);
-        x = targetGrid.length > baseGrid.length ? targetGrid : baseGrid;
-        baseValues = x.map(value => interpLin(value, base.x, base.mean));
-        targetValues = x.map(value => interpLin(value, target.x, target.mean));
-      }
-      if (!x.length) return;
-      const diff = targetValues.map((value, i) => value - baseValues[i]);
-      const diffY = smoothArray(diff, smoothWin);
-      const xLabels = type === 'rmsf' || type === 'contacts' ? formatXAxisLabels(type, x, base.chain, base.pdbLabelByX) : x;
-      traces.push({
-        x: xLabels,
-        y: diffY,
-        xaxis,
-        yaxis,
-        type: type === 'contacts' ? 'bar' : 'scatter',
-        mode: 'lines',
-        showlegend: showLegend,
-        name: `Δ (${target.displayLabel} − ${base.displayLabel})`,
-        line: { color: targetStyle.color, width: meanWidth },
-        marker: { color: targetStyle.color }
-      });
-    });
-    return traces;
-  }
 
   if (viewMode === 'dist') {
     const t0 = parseFloat(document.getElementById('tStart').value) || 0;
@@ -5634,6 +5595,7 @@ function buildTracesForMetric(type, groups, options = {}) {
 function renderMainPlot(groups) {
   if (typeof Plotly === 'undefined') return;
 
+  const viewMode = viewMode === 'dist' ? 'dist' : 'main';
   const type = document.getElementById('analysisType').value;
   const yUnit = document.getElementById('yUnit').value;
   const fontSize = parseInt(document.getElementById('fontSize').value, 10) || 12;
@@ -5654,25 +5616,7 @@ function renderMainPlot(groups) {
     return;
   }
 
-  if (state.viewMode === 'diff' && groups.length < 2) {
-    renderPlotly('plotContainer', [], {
-      title: { text: t('plotNeedTwo'), font: { size: fontSize + 1 } },
-      paper_bgcolor: '#ffffff',
-      plot_bgcolor: '#ffffff'
-    }, { responsive: true });
-    return;
-  }
-
-  const traces = buildTracesForMetric(type, groups, { viewMode: state.viewMode, showLegend: true });
-  if (state.viewMode === 'diff' && traces.length === 0) {
-    showStatus(t('plotDiffNoOverlap'), true, 'analysis');
-    renderPlotly('plotContainer', [], {
-      title: { text: t('plotDiffNoOverlap'), font: { size: fontSize + 1 } },
-      paper_bgcolor: '#ffffff',
-      plot_bgcolor: '#ffffff'
-    }, { responsive: true });
-    return;
-  }
+  const traces = buildTracesForMetric(type, groups, { viewMode: viewMode, showLegend: true });
   const { xRange, yRange } = computeAxisRanges(
     type,
     groups,
@@ -5680,20 +5624,11 @@ function renderMainPlot(groups) {
     document.getElementById('xMax').value,
     document.getElementById('yMin').value,
     document.getElementById('yMax').value,
-    state.viewMode
+    viewMode
   );
 
   const showGrid = document.getElementById('showGrid').checked;
   const shapes = [];
-  if (state.viewMode === 'diff' && groups.length >= 2) {
-    shapes.push({
-      type: 'line',
-      xref: 'paper', x0: 0, x1: 1,
-      yref: 'y', y0: 0, y1: 0,
-      line: { color: '#64748b', width: 1.2, dash: 'dash' }
-    });
-  }
-
   const layout = {
     title: { text: title, font: { size: fontSize + 3, color: '#0f172a' } },
     font: { family: 'Inter, Arial, sans-serif', size: fontSize, color: '#1e293b' },
@@ -5704,9 +5639,9 @@ function renderMainPlot(groups) {
     shapes,
     margin: { l: 65, r: 25, t: 55, b: type === 'contacts' ? 85 : 70 },
     xaxis: {
-      title: xAxisTitle(state.viewMode === 'dist' ? yTitle : xTitle, state.viewMode !== 'dist' && xLabelHeavy(type)),
+      title: xAxisTitle(viewMode === 'dist' ? yTitle : xTitle, viewMode !== 'dist' && xLabelHeavy(type)),
       automargin: true,
-      tickangle: xTickAngle(type, state.viewMode),
+      tickangle: xTickAngle(type, viewMode),
       showgrid: showGrid,
       gridcolor: '#e2e8f0',
       linecolor: '#475569',
@@ -5716,7 +5651,7 @@ function renderMainPlot(groups) {
       range: xRange
     },
     yaxis: {
-      title: state.viewMode === 'dist' ? t('defDensityY') : (state.viewMode === 'diff' ? `Δ ${yTitle}` : yTitle),
+      title: viewMode === 'dist' ? t('defDensityY') : yTitle,
       showgrid: showGrid,
       gridcolor: '#e2e8f0',
       linecolor: '#475569',
@@ -6870,6 +6805,7 @@ function restoreDeferredSessionSelects(deferredSelects) {
 }
 
 function applyRestoredViewState() {
+  if (!['main', 'dist', 'table'].includes(state.viewMode)) state.viewMode = 'main';
   document.querySelectorAll('.tab-btn').forEach(button => {
     button.classList.toggle('active', button.dataset.view === state.viewMode);
   });
@@ -7026,6 +6962,7 @@ function clearAll() {
 
 function loadDemoData() {
   clearAll();
+  state.viewMode = 'main';
   const nFrames = 200;
   const times = Array.from({ length: nFrames }, (_, i) => (i * 1.0).toFixed(2));
 

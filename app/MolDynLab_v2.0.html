@@ -5595,7 +5595,7 @@ function buildTracesForMetric(type, groups, options = {}) {
 function renderMainPlot(groups) {
   if (typeof Plotly === 'undefined') return;
 
-  const viewMode = viewMode === 'dist' ? 'dist' : 'main';
+  const viewMode = state.viewMode === 'dist' ? 'dist' : 'main';
   const type = document.getElementById('analysisType').value;
   const yUnit = document.getElementById('yUnit').value;
   const fontSize = parseInt(document.getElementById('fontSize').value, 10) || 12;

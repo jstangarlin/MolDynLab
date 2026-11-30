@@ -50,4 +50,4 @@ This repository contains the v2.0 application and its initial documentation. The
 
 ## License
 
-No software license has been added yet. Until a license is selected and included in this repository, the source code remains subject to its default copyright protection; public visibility does not by itself grant permission to reuse, modify, or redistribute it.
+MolDynLab is released under the [MIT License](LICENSE). You are free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to preserving the copyright and permission notices. The license does not require publication of modifications.

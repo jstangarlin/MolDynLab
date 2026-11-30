@@ -652,6 +652,8 @@
     .trajectory-status { border:1px solid rgba(56,189,248,.3); background:rgba(56,189,248,.1); color:#bae6fd; padding:9px 10px; border-radius:7px; font-size:.73rem; line-height:1.4; overflow-wrap:anywhere; }
     .trajectory-status.warn { border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.1); color:#fde68a; }
     .field-hint { margin-top:6px; color:var(--muted); font-size:.72rem; line-height:1.45; }
+    .trajectory-window-hint { margin-bottom:12px; }
+    .trajectory-cutoff-label > span { white-space:nowrap; font-size:.72rem; }
     .trajectory-status.error { border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.12); color:#fecaca; }
     .trajectory-output-card { background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:13px; display:flex; flex-direction:column; gap:11px; }
     .trajectory-output-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
@@ -1013,19 +1015,12 @@
         <div class="tabs">
           <button type="button" class="tab-btn active" data-view="main" onclick="setViewMode('main', this)" data-i18n="tabMain">Gráfico Principal</button>
           <button type="button" class="tab-btn" data-view="dist" onclick="setViewMode('dist', this)" data-i18n="tabDist">Distribuição / Densidade</button>
-          <button type="button" class="tab-btn" data-view="diff" onclick="setViewMode('diff', this)" data-i18n="tabDiff">Diferencial (Δ entre Sistemas)</button>
-          <button type="button" class="tab-btn" data-view="table" onclick="setViewMode('table', this)" data-i18n="tabTable">Tabela de Dados / Contatos</button>
+                    <button type="button" class="tab-btn" data-view="table" onclick="setViewMode('table', this)" data-i18n="tabTable">Tabela de Dados / Contatos</button>
         </div>
         <div class="analysis-toolbar-actions">
           <button type="button" class="dataset-manager-toggle" onclick="toggleDatasetManagerPanel()" data-i18n="btnDatasetManager" aria-controls="datasetManagerPanel" aria-expanded="false">Gerenciar conjuntos de dados</button>
           <button type="button" onclick="exportAnalysisReport()" data-i18n="btnGenerateReport">Gerar Relatório HTML</button>
           <button type="button" class="primary" onclick="switchTopPage('studio')" data-i18n="btnGoStudio">Editar Figura & Exportar →</button>
-        </div>
-      </div>
-      <div id="refSelectorRow" class="ref-selector-row">
-        <div id="refSelectorBox" class="ref-selector-box">
-          <span data-i18n="lblRefSystem" style="color:var(--accent); font-weight:600;">Referência (Base):</span>
-          <select id="diffRefSystem" onchange="renderAll()"></select>
         </div>
       </div>
     </div>
@@ -1261,7 +1256,7 @@
         <label><span data-i18n="trajLigand">Resíduo do ligante</span><input id="trajectoryLigand" type="text" value="LIG" data-i18n-placeholder="trajLigandPlaceholder" placeholder="Ex.: LIG, IGP, IYP" /></label>
       </div>
       <div class="control-row">
-        <label><span data-i18n="trajCutoff">Cutoff de contatos (Å)</span><input id="trajectoryCutoff" type="number" value="4.0" min="1" max="15" step="0.1" /></label>
+        <label class="trajectory-cutoff-label"><span data-i18n="trajCutoff">Cutoff de contatos (Å)</span><input id="trajectoryCutoff" type="number" value="4.0" min="1" max="15" step="0.1" /></label>
         <label><span data-i18n="trajStride">Stride (frames)</span><input id="trajectoryStride" type="number" value="1" min="1" step="1" /></label>
       </div>
       <div class="control-group">
@@ -1293,7 +1288,7 @@
         <label><span data-i18n="trajWindowStart">Início da janela (ns)</span><input id="trajectoryWindowStart" type="number" step="any" data-i18n-placeholder="trajWindowAuto" placeholder="Trajetória completa" /></label>
         <label><span data-i18n="trajWindowEnd">Fim da janela (ns)</span><input id="trajectoryWindowEnd" type="number" step="any" data-i18n-placeholder="trajWindowAuto" placeholder="Trajetória completa" /></label>
       </div>
-      <p class="field-hint" data-i18n="trajWindowHint">A janela temporal definida aqui se aplica somente aos cálculos de RMSF e frequência de contatos. RMSD e Rg são calculados ao longo de toda a trajetória.</p>
+      <p class="field-hint trajectory-window-hint" data-i18n="trajWindowHint">A janela temporal definida aqui se aplica somente aos cálculos de RMSF e frequência de contatos. RMSD e Rg são calculados ao longo de toda a trajetória.</p>
       <div class="control-group">
         <label><span data-i18n="trajLengthUnit">Unidade de comprimento</span>
           <select id="trajectoryLengthUnit">
@@ -2012,7 +2007,7 @@ const I18N = {
     trajSecIdentity: '2. Sistema e réplica', trajSystem: 'Sistema', trajReplica: 'Réplica',
     trajSystemPlaceholder: 'Ex.: IGPD_1271', trajReplicaPlaceholder: '1, 2, 3...',
     trajSecParameters: '3. Seleções e parâmetros', trajLigand: 'Resíduo do ligante',
-    trajLigandPlaceholder: 'Ex.: LIG, IGP, IYP', trajCutoff: 'Distância limite para contatos (Å)', trajStride: 'Intervalo de frames (stride)',
+    trajLigandPlaceholder: 'Ex.: LIG, IGP, IYP', trajCutoff: 'Distância de contato (Å)', trajStride: 'Intervalo de frames (stride)',
     trajReference: 'Referência para RMSD', trajReferenceStructure: 'Estrutura (.pdb/.gro)', trajReferenceFrame0: 'Frame 0 da trajetória',
     trajLigandFit: 'Referencial do RMSD do ligante', trajFitLigand: 'Ajuste no próprio ligante', trajFitBackbone: 'Ajuste no backbone proteico', trajLigandFitHint: 'Ajuste no próprio ligante: avalia mudanças conformacionais internas. Ajuste no backbone proteico: avalia a estabilidade da pose do ligante em relação à proteína.',
     trajRmsfSelection: 'Átomos para RMSF', trajRmsfCa: 'Cα', trajRmsfBackbone: 'Backbone (N, CA, C)',
@@ -2235,7 +2230,7 @@ const I18N = {
     trajSecIdentity: '2. System and replica', trajSystem: 'System', trajReplica: 'Replica',
     trajSystemPlaceholder: 'e.g., IGPD_1271', trajReplicaPlaceholder: '1, 2, 3...',
     trajSecParameters: '3. Selections and parameters', trajLigand: 'Ligand residue name',
-    trajLigandPlaceholder: 'e.g., LIG, IGP, IYP', trajCutoff: 'Contact distance cutoff (Å)', trajStride: 'Frame stride',
+    trajLigandPlaceholder: 'e.g., LIG, IGP, IYP', trajCutoff: 'Contact distance (Å)', trajStride: 'Frame stride',
     trajReference: 'RMSD reference', trajReferenceStructure: 'Structure (.pdb/.gro)', trajReferenceFrame0: 'Trajectory frame 0',
     trajLigandFit: 'Ligand RMSD reference frame', trajFitLigand: 'Fit on the ligand itself', trajFitBackbone: 'Fit on the protein backbone', trajLigandFitHint: 'Fit on the ligand itself: evaluates internal conformational changes. Fit on the protein backbone: evaluates ligand pose stability relative to the protein.',
     trajRmsfSelection: 'Atoms for RMSF', trajRmsfCa: 'Cα', trajRmsfBackbone: 'Backbone (N, CA, C)',
@@ -7052,9 +7047,9 @@ function loadDemoData() {
   const nFrames = 200;
   const times = Array.from({ length: nFrames }, (_, i) => (i * 1.0).toFixed(2));
 
-  ['APO', '1271', 'IGP'].forEach((sys, sIdx) => {
+  ['System_1', 'System_2', 'System_3'].forEach((sys, sIdx) => {
     for (let r = 1; r <= 3; r++) {
-      const base = sys === 'APO' ? 0.55 : (sys === '1271' ? 0.34 : 0.30);
+      const base = [0.55, 0.34, 0.30][sIdx];
       const lines = [
         `@ title "RMSD Backbone - ${sys}"`,
         `@ xaxis label "Time (ns)"`,
@@ -7077,11 +7072,11 @@ function loadDemoData() {
   }
   parsePDB(pdbLines.join('\n'), 'ref.pdb');
 
-  ['APO', '1271', 'IGP'].forEach((sys, sIdx) => {
+  ['System_1', 'System_2', 'System_3'].forEach((sys, sIdx) => {
     for (let r = 1; r <= 2; r++) {
       const lines = [`@ title "RMSF - ${sys}"`, `@ xaxis label "Residue"`, `@ yaxis label "RMSF (nm)"`];
       for (let res = 1; res <= 60; res++) {
-        const loopPeak = (res >= 22 && res <= 32) ? (sys === 'APO' ? 0.28 : 0.11) : 0.06;
+        const loopPeak = (res >= 22 && res <= 32) ? (sIdx === 0 ? 0.28 : 0.11) : 0.06;
         const val = loopPeak + Math.abs(Math.sin(res * 0.3 + r)) * 0.04 + Math.random() * 0.015;
         lines.push(`${res} ${val.toFixed(4)}`);
       }

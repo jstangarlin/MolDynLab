@@ -4851,7 +4851,6 @@ function setViewMode(mode, btn) {
   btn.classList.add('active');
   document.getElementById('chartWrapper').style.display = mode === 'table' ? 'none' : 'flex';
   document.getElementById('tableWrapper').style.display = mode === 'table' ? 'block' : 'none';
-  document.getElementById('refSelectorRow').style.display = mode === 'diff' ? 'flex' : 'none';
   renderAll();
 }
 
@@ -5144,29 +5143,12 @@ function aggregateBySystem(datasets) {
   return cached.groups;
 }
 
-function syncDiffRefDropdown(groups) {
-  const select = document.getElementById('diffRefSystem');
-  const prev = select.value;
-  select.replaceChildren();
-
-  groups.forEach(g => {
-    const opt = document.createElement('option');
-    opt.value = g.id;
-    opt.textContent = g.displayLabel;
-    select.appendChild(opt);
-  });
-
-  if (groups.some(g => g.id === prev)) select.value = prev;
-  else if (groups.length > 0) select.value = groups[0].id;
-}
-
 function renderAll() {
   const type = document.getElementById('analysisType').value;
   syncContactTextExportButton();
   const datasets = getDatasetsForType(type);
   const groups = aggregateBySystem(datasets);
 
-  syncDiffRefDropdown(groups);
   const gNotes = groups.flatMap(g => g.notes || []);
   const warningList = [...new Set([...state.lastAnalysisWarnings, ...gNotes])];
   if (warningList.length) {
@@ -6857,7 +6839,7 @@ function restoreSessionControls(controls) {
     const textValue = String(value);
     if (textValue.length > 5000) return;
     // These selects are populated from imported datasets/PDB data after state restoration.
-    if (id === 'chainFilter' || id === 'diffRefSystem') {
+    if (id === 'chainFilter') {
       deferredSelects[id] = textValue;
       return;
     }
@@ -6879,7 +6861,7 @@ function restoreSessionControls(controls) {
 
 function restoreDeferredSessionSelects(deferredSelects) {
   if (!deferredSelects) return;
-  ['chainFilter', 'diffRefSystem'].forEach(id => {
+  ['chainFilter'].forEach(id => {
     const element = document.getElementById(id);
     const value = deferredSelects[id];
     if (!element || value === undefined) return;
@@ -6893,7 +6875,6 @@ function applyRestoredViewState() {
   });
   document.getElementById('chartWrapper').style.display = state.viewMode === 'table' ? 'none' : 'flex';
   document.getElementById('tableWrapper').style.display = state.viewMode === 'table' ? 'block' : 'none';
-  document.getElementById('refSelectorRow').style.display = state.viewMode === 'diff' ? 'flex' : 'none';
 }
 
 function applySessionProject(data) {
@@ -6920,7 +6901,8 @@ function applySessionProject(data) {
   state.systemStyles = styles;
   state.lang = project.lang === 'en' ? 'en' : 'pt';
   state.topPage = project.topPage === 'studio' ? 'studio' : 'analysis';
-  state.viewMode = ['main', 'dist', 'diff', 'table'].includes(project.viewMode) ? project.viewMode : 'main';
+  // Differential view was removed from the interface; legacy sessions open in the main view.
+  state.viewMode = ['main', 'dist', 'table'].includes(project.viewMode) ? project.viewMode : 'main';
   state.panelLetterCase = project.panelLetterCase === 'lower' ? 'lower' : 'upper';
   state.importWarnings = [];
   state.lastAnalysisWarnings = [];

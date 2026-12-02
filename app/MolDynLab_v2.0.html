@@ -297,6 +297,7 @@
     .control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
     .control-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     label { font-size: 0.78rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; }
+    .min-frequency-control > span { white-space: nowrap; font-size: 0.72rem; }
     input[type="text"], input[type="number"], select {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -958,7 +959,7 @@
         <label><span data-i18n="lblTEnd">Até (ns, vazio = fim)</span>
           <input type="number" id="tEnd" value="" min="0" step="1" placeholder="Auto" onchange="renderAll()" />
         </label>
-        <label><span data-i18n="lblMinFreq">Freq. mínima (contatos)</span>
+        <label class="min-frequency-control"><span data-i18n="lblMinFreq">Freq. mínima (contatos)</span>
           <input type="number" id="minFreq" value="0.2" min="0" max="1" step="0.05" onchange="renderAll()" />
         </label>
       </div>
@@ -1350,26 +1351,26 @@
     <section class="trajectory-output-card">
       <div class="section-title" data-i18n="trajGmxGuideTitle">Como gerar fit.xtc no GROMACS</div>
       <div class="trajectory-gromacs-guide">
-        <p data-i18n="trajGmxIntro">Use os comandos abaixo no diretório que contém seu_arquivo.tpr e seu_arquivo.xtc. Quando solicitado, selecione os grupos indicados.</p>
+        <p data-i18n="trajGmxIntro">Use os comandos abaixo no diretório que contém step.tpr e step.xtc. Quando solicitado, selecione os grupos indicados.</p>
         <ol>
           <li>
             <strong data-i18n="trajGmxStep1">Corrigir saltos periódicos (nojump)</strong>
-            <pre class="trajectory-command"><code>gmx trjconv -s seu_arquivo.tpr -f seu_arquivo.xtc -o nojump.xtc -pbc nojump</code></pre>
+            <pre class="trajectory-command"><code>gmx trjconv -s step.tpr -f step.xtc -o nojump.xtc -pbc nojump</code></pre>
             <p data-i18n="trajGmxStep1Hint">Na seleção final, escolha System.</p>
           </li>
           <li>
             <strong data-i18n="trajGmxStep2">Reconstruir moléculas e centralizar a proteína</strong>
-            <pre class="trajectory-command"><code>gmx trjconv -s seu_arquivo.tpr -f nojump.xtc -o centered.xtc -pbc mol -center -ur compact</code></pre>
+            <pre class="trajectory-command"><code>gmx trjconv -s step.tpr -f nojump.xtc -o centered.xtc -pbc mol -center -ur compact</code></pre>
             <p data-i18n="trajGmxStep2Hint">Escolha Protein como grupo de centralização e System como grupo de saída.</p>
           </li>
           <li>
             <strong data-i18n="trajGmxStep3">Alinhar a trajetória (rot+trans)</strong>
-            <pre class="trajectory-command"><code>gmx trjconv -s seu_arquivo.tpr -f centered.xtc -o fit.xtc -fit rot+trans</code></pre>
+            <pre class="trajectory-command"><code>gmx trjconv -s step.tpr -f centered.xtc -o fit.xtc -fit rot+trans</code></pre>
             <p data-i18n="trajGmxStep3Hint">Escolha Backbone para o ajuste e System para a saída.</p>
           </li>
           <li>
             <strong data-i18n="trajGmxStep4">Gerar ref.pdb para importar XVGs manualmente</strong>
-            <pre class="trajectory-command"><code>gmx trjconv -s seu_arquivo.tpr -f fit.xtc -o ref.pdb -dump 0</code></pre>
+            <pre class="trajectory-command"><code>gmx trjconv -s step.tpr -f fit.xtc -o ref.pdb -dump 0</code></pre>
             <p data-i18n="trajGmxStep4Hint">Escolha Protein como grupo de saída. O comando extrai um frame próximo de 0 ps da trajetória já ajustada e grava a estrutura proteica em PDB.</p>
             <p data-i18n="trajGmxStep4Note">Se a trajetória não tiver um frame em 0 ps, substitua -dump 0 por um tempo existente (em ps por padrão; por exemplo, -dump 1000 para 1 ns). Use o mesmo TPR que descreve a trajetória.</p>
           </li>
@@ -2018,7 +2019,7 @@ const I18N = {
     trajContactMethod: 'Método de contato: cada resíduo é contado no máximo uma vez por frame quando qualquer par átomo proteína–átomo ligante está dentro do cutoff. Frequência = frames com contato / frames analisados. Não é aplicada correção de imagem mínima periódica adicional.',
     trajChainSplitHint: 'O RMSF é gerado separadamente para cada cadeia identificada. A numeração original dos resíduos é preservada; a numeração contínua entre cadeias não faz com que elas sejam combinadas.',
     trajGmxGuideTitle: 'Como gerar fit.xtc no GROMACS',
-    trajGmxIntro: 'Use os comandos abaixo no diretório que contém seu_arquivo.tpr e seu_arquivo.xtc. Quando solicitado, selecione os grupos indicados.',
+    trajGmxIntro: 'Use os comandos abaixo no diretório que contém step.tpr e step.xtc. Quando solicitado, selecione os grupos indicados.',
     trajGmxStep1: 'Corrigir saltos periódicos (nojump)',
     trajGmxStep1Hint: 'Na seleção final, escolha System.',
     trajGmxStep2: 'Reconstruir moléculas e centralizar a proteína',
@@ -2241,7 +2242,7 @@ const I18N = {
     trajContactMethod: 'Contact method: each residue is counted at most once per frame when any protein-atom/ligand-atom pair is within the cutoff. Frequency = frames with contact / analyzed frames. No additional periodic minimum-image correction is applied.',
     trajChainSplitHint: 'RMSF is generated separately for each identified chain. Original residue numbering is preserved; continuous numbering across chains does not cause them to be combined.',
     trajGmxGuideTitle: 'How to generate fit.xtc with GROMACS',
-    trajGmxIntro: 'Run the commands below in the directory containing seu_arquivo.tpr and seu_arquivo.xtc. When prompted, select the indicated groups.',
+    trajGmxIntro: 'Run the commands below in the directory containing step.tpr and step.xtc. When prompted, select the indicated groups.',
     trajGmxStep1: 'Correct periodic jumps (nojump)',
     trajGmxStep1Hint: 'For the final output selection, choose System.',
     trajGmxStep2: 'Reconstruct molecules and center the protein',

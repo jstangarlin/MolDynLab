@@ -19,6 +19,14 @@ The application brings together analysis of precomputed GROMACS `.xvg` data and 
 
 The available analyses and controls depend on the input format. See the workflow documentation before preparing data.
 
+## Windows Desktop option
+
+MolDynLab can also be launched in a dedicated application window on Windows using Microsoft Edge or Google Chrome. This is a lightweight desktop launcher for the same HTML application — it is **not** a native EXE installer.
+
+**[Download the complete repository ZIP](https://github.com/jstangarlin/MolDynLab/archive/refs/heads/main.zip)**, extract it, then run **desktop/Instalar_no_Desktop.bat**. The script creates a **MolDynLab** shortcut on the Windows Desktop and opens the application. For details, see [the Windows Desktop instructions](desktop/README.md).
+
+Requirements: Windows 10/11, Microsoft Edge or Google Chrome, and internet access for the current CDN-hosted Plotly and JSZip libraries. Keep the extracted project folder in place after installing the shortcut.
+
 ## Getting started
 
 1. Download `app/MolDynLab_v2.0.html` from this repository.

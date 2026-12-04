@@ -10,7 +10,7 @@ $desktopFolder = $PSScriptRoot
 $html = Join-Path $desktopFolder 'MolDynLab.html'
 if (-not (Test-Path -LiteralPath $html)) {
     $repoRoot = Split-Path -Parent $desktopFolder
-    $html = Join-Path $repoRoot 'app\MolDynLab_v2.0.html'
+    $html = Join-Path $repoRoot 'app\MolDynLab_v2.1.html'
 }
 $icon = Join-Path $desktopFolder 'MolDynLab.ico'
 

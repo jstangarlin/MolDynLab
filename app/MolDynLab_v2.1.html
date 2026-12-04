@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MolDynLab v2.0 — Molecular Dynamics Analysis & Visualization</title>
+  <title>MolDynLab v2.1</title>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -297,7 +297,6 @@
     .control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
     .control-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     label { font-size: 0.78rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; }
-    .min-frequency-control > span { white-space: nowrap; font-size: 0.72rem; }
     input[type="text"], input[type="number"], select {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -553,13 +552,15 @@
     }
     .metric-checks {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2,minmax(0,1fr));
       gap: 6px;
       background: var(--bg);
       padding: 8px;
       border-radius: 6px;
       border: 1px solid var(--border);
     }
+    .metric-checks .checkbox-label { min-width:0; align-items:flex-start; line-height:1.3; overflow-wrap:anywhere; }
+    .metric-checks .checkbox-label input { flex:0 0 auto; margin-top:2px; }
     .preset-pills {
       display: flex;
       gap: 6px;
@@ -653,13 +654,22 @@
     .trajectory-status { border:1px solid rgba(56,189,248,.3); background:rgba(56,189,248,.1); color:#bae6fd; padding:9px 10px; border-radius:7px; font-size:.73rem; line-height:1.4; overflow-wrap:anywhere; }
     .trajectory-status.warn { border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.1); color:#fde68a; }
     .field-hint { margin-top:6px; color:var(--muted); font-size:.72rem; line-height:1.45; }
-    .trajectory-window-hint { margin-bottom:12px; }
-    .trajectory-cutoff-label > span { white-space:nowrap; font-size:.72rem; }
     .trajectory-status.error { border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.12); color:#fecaca; }
     .trajectory-output-card { background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:13px; display:flex; flex-direction:column; gap:11px; }
     .trajectory-output-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
     .trajectory-output-summary { color:var(--muted); font-size:.72rem; margin-top:3px; }
     .trajectory-result-list { display:flex; flex-direction:column; gap:7px; }
+    .min-frequency-control > span { white-space: normal; overflow-wrap: anywhere; font-size: 0.72rem; line-height:1.25; }
+    #trajectoryCutoffLabel { min-width:0; }
+    #trajectoryCutoffLabel > span, #trajectoryCutoffLabel + label > span { display:flex; min-height:2.35em; align-items:flex-end; white-space:normal; overflow-wrap:normal; font-size:.66rem; line-height:1.2; }
+    .trajectory-lddt-full-hint { margin-bottom:12px; }
+    .trajectory-window-hint { margin-bottom:12px; }
+    .analysis-lddt-card { display:none; margin:12px 0; padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--surface); }
+    .analysis-lddt-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin:8px 0; }
+    .analysis-lddt-toolbar label { display:flex; flex-direction:column; gap:4px; min-width:145px; color:var(--muted); font-size:.72rem; }
+    .analysis-lddt-toolbar select { min-width:145px; }
+    #analysisLddtHeatmap { width:100%; min-height:420px; }
+    #analysisRmsd2DHeatmap { width:100%; min-height:520px; }
     .trajectory-empty { color:var(--muted); font-size:.78rem; padding:20px 8px; text-align:center; border:1px dashed var(--border); border-radius:7px; }
     .trajectory-result-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border:1px solid var(--border); background:var(--bg); border-radius:7px; padding:9px 10px; }
     .trajectory-result-meta { display:flex; flex-direction:column; min-width:0; gap:3px; }
@@ -667,7 +677,22 @@
     .trajectory-result-meta span { color:var(--muted); font-size:.68rem; }
     .trajectory-result-actions { display:flex; gap:6px; flex-shrink:0; }
     .trajectory-result-actions button { padding:5px 8px; font-size:.7rem; }
+    .trajectory-pymol-help { margin:-2px 0 5px; padding:9px 10px; border:1px solid rgba(56,189,248,.25); border-radius:7px; background:rgba(56,189,248,.045); display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+    .trajectory-pymol-help strong { color:#cbd5e1; font-size:.73rem; }
+    .trajectory-pymol-help p { color:var(--muted); font-size:.68rem; line-height:1.4; margin:0; }
+    .trajectory-pymol-help .trajectory-command { width:100%; box-sizing:border-box; margin:0; }
+    .trajectory-pymol-help button { font-size:.68rem; padding:5px 8px; }
     .trajectory-preview { white-space:pre; overflow:auto; max-height:250px; background:#090d16; border:1px solid var(--border); border-radius:7px; padding:9px; color:#cbd5e1; font-size:.68rem; }
+    .trajectory-lddt-heatmap { border:1px solid var(--border); background:var(--bg); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+    .trajectory-lddt-heatmap-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    .trajectory-lddt-heatmap-header strong { font-size:.78rem; color:var(--text); }
+    .trajectory-lddt-heatmap-header label { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:.72rem; }
+    .trajectory-lddt-heatmap-header select { min-width:130px; width:auto; }
+    .trajectory-lddt-heatmap-controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    .trajectory-lddt-heatmap-controls label { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.72rem; }
+    .trajectory-lddt-heatmap-controls select { min-width:118px; width:auto; }
+    #trajectoryLddtHeatmapPlot { width:100%; min-height:360px; }
+    .trajectory-lddt-note { color:var(--muted); font-size:.68rem; line-height:1.45; }
     .trajectory-continue-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:9px; border-top:1px solid var(--border); padding-top:10px; }
     .trajectory-import-status { color:var(--muted); font-size:.7rem; }
     .trajectory-workflow { display:grid; gap:12px; }
@@ -680,6 +705,39 @@
     .trajectory-gromacs-guide ol { padding-left:22px; display:flex; flex-direction:column; gap:9px; }
     .trajectory-gromacs-guide li strong { color:#e2e8f0; }
     .trajectory-command { display:block; white-space:pre; overflow-x:auto; background:#090d16; border:1px solid var(--border); border-radius:6px; padding:8px 10px; color:#bfdbfe; font-size:.7rem; line-height:1.45; margin-top:5px; }
+    .studio-lddt-controls { margin-top:8px; padding:9px; border:1px solid var(--border); border-radius:7px; background:var(--bg); display:none; flex-direction:column; gap:8px; }
+    .studio-lddt-controls .control-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .studio-lddt-controls label { min-width:0; overflow-wrap:anywhere; }
+    .studio-lddt-controls select { min-width:0; width:100%; }
+    .studio-lddt-status { color:var(--muted); font-size:.68rem; line-height:1.4; overflow-wrap:anywhere; }
+    .studio-lddt-unavailable { opacity:.55; }
+    /* Keep trajectory cards and translated labels inside their grid cells in both languages. */
+    .workspace-trajectory .panel > div,
+    .workspace-trajectory .control-group,
+    .workspace-trajectory .control-row,
+    .trajectory-output-card,
+    .trajectory-output-header > div,
+    .trajectory-result-row,
+    .trajectory-result-meta,
+    .trajectory-method-hint,
+    .trajectory-note,
+    .field-hint { min-width:0; max-width:100%; }
+    .workspace-trajectory label,
+    .trajectory-method-hint,
+    .trajectory-note,
+    .trajectory-workflow p,
+    .trajectory-gromacs-guide p,
+    .trajectory-gromacs-guide li { overflow-wrap:anywhere; hyphens:auto; }
+    .workspace-trajectory input,
+    .workspace-trajectory select { min-width:0; max-width:100%; box-sizing:border-box; }
+    .workspace-trajectory .control-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .trajectory-checks { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .trajectory-checks .checkbox-label { align-items:flex-start; min-width:0; line-height:1.35; overflow-wrap:anywhere; }
+    .trajectory-checks .checkbox-label input { flex:0 0 auto; margin-top:2px; }
+    .trajectory-result-meta strong { overflow-wrap:anywhere; word-break:normal; }
+    @media (max-width:360px) {
+      .trajectory-checks, .workspace-trajectory .control-row, .studio-lddt-controls .control-row { grid-template-columns:1fr; }
+    }
     .trajectory-gromacs-note { padding:8px 10px; border-left:2px solid var(--accent); background:rgba(56,189,248,.06); border-radius:0 6px 6px 0; }
 
   
@@ -857,7 +915,7 @@
 
 <header>
   <div class="brand">
-    <h1>MolDynLab <span style="font-size:.68em;color:var(--muted);font-weight:500;">v2.0</span></h1>
+    <h1>MolDynLab <span style="font-size:.68em;color:var(--muted);font-weight:500;">v2.1</span></h1>
   </div>
 
   <div class="main-nav">
@@ -901,6 +959,7 @@
     <button type="button" class="danger" onclick="clearAll()" data-i18n="btnClear">Limpar Tudo</button>
   </div>
 </header>
+
 <!-- ===================================================================== -->
 <!-- PÁGINA 1: ANÁLISE & DADOS (EXPLORATÓRIO)                              -->
 <!-- ===================================================================== -->
@@ -927,6 +986,8 @@
             <option value="gyrate" data-i18n="optGyrate">Raio de Giro (Rg)</option>
             <option value="rmsf" data-i18n="optRmsf">RMSF (Flutuação por Resíduo)</option>
             <option value="contacts" data-i18n="optContacts">Frequência de Contatos</option>
+            <option value="lddt_heatmap" data-i18n="optLddtHeatmap">Heatmap Mean Cα-lDDT</option>
+            <option value="rmsd2d_heatmap" data-i18n="optRmsd2DHeatmap" disabled>Heatmap RMSD 2D (Backbone)</option>
           </select>
         </label>
       </div>
@@ -1016,12 +1077,18 @@
         <div class="tabs">
           <button type="button" class="tab-btn active" data-view="main" onclick="setViewMode('main', this)" data-i18n="tabMain">Gráfico Principal</button>
           <button type="button" class="tab-btn" data-view="dist" onclick="setViewMode('dist', this)" data-i18n="tabDist">Distribuição / Densidade</button>
-                    <button type="button" class="tab-btn" data-view="table" onclick="setViewMode('table', this)" data-i18n="tabTable">Tabela de Dados / Contatos</button>
+          <button type="button" class="tab-btn" data-view="table" onclick="setViewMode('table', this)" data-i18n="tabTable">Tabela de Dados / Contatos</button>
         </div>
         <div class="analysis-toolbar-actions">
           <button type="button" class="dataset-manager-toggle" onclick="toggleDatasetManagerPanel()" data-i18n="btnDatasetManager" aria-controls="datasetManagerPanel" aria-expanded="false">Gerenciar conjuntos de dados</button>
           <button type="button" onclick="exportAnalysisReport()" data-i18n="btnGenerateReport">Gerar Relatório HTML</button>
           <button type="button" class="primary" onclick="switchTopPage('studio')" data-i18n="btnGoStudio">Editar Figura & Exportar →</button>
+        </div>
+      </div>
+      <div id="refSelectorRow" class="ref-selector-row" style="display:none;">
+        <div id="refSelectorBox" class="ref-selector-box">
+          <span data-i18n="lblRefSystem" style="color:var(--accent); font-weight:600;">Referência (Base):</span>
+          <select id="diffRefSystem" onchange="renderAll()"></select>
         </div>
       </div>
     </div>
@@ -1037,6 +1104,22 @@
     <div id="chartWrapper" class="chart-card">
       <div id="plotContainer"></div>
     </div>
+
+    <section id="analysisLddtCard" class="analysis-lddt-card">
+      <div class="section-title" data-i18n="analysisLddtTitle">Heatmap Mean Cα-lDDT</div>
+      <div class="analysis-lddt-toolbar">
+        <label><span data-i18n="studioLddtPairs">Pares considerados</span><select id="analysisLddtMode" onchange="renderAnalysisLddtHeatmap()"></select></label>
+        <label><span data-i18n="studioLddtChain">Cadeia</span><select id="analysisLddtChain" onchange="renderAnalysisLddtHeatmap()"></select></label>
+      </div>
+      <div id="analysisLddtStatus" class="field-hint"></div>
+      <div id="analysisLddtHeatmap"></div>
+    </section>
+
+    <section id="analysisRmsd2DCard" class="analysis-lddt-card">
+      <div class="section-title" data-i18n="analysisRmsd2DTitle">Heatmap RMSD 2D (Backbone)</div>
+      <div id="analysisRmsd2DStatus" class="field-hint"></div>
+      <div id="analysisRmsd2DHeatmap"></div>
+    </section>
 
     <div id="tableWrapper" class="table-wrap" style="display:none;">
       <div style="padding:10px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
@@ -1084,6 +1167,23 @@
           <label class="checkbox-label"><input type="checkbox" class="studio-metric-cb" value="rmsf" checked onchange="handleStudioMetricChange(this)" /> RMSF</label>
           <label class="checkbox-label"><input type="checkbox" class="studio-metric-cb" value="gyrate" onchange="handleStudioMetricChange(this)" /> Rg</label>
           <label class="checkbox-label"><input type="checkbox" class="studio-metric-cb" value="contacts" onchange="handleStudioMetricChange(this)" /> <span data-i18n="cardTypeContacts">Contatos</span></label>
+          <label class="checkbox-label studio-lddt-unavailable" id="studioLddtMetricLabel"><input type="checkbox" class="studio-metric-cb" value="lddt_heatmap" disabled onchange="handleStudioMetricChange(this)" /> <span data-i18n="studioLddtHeatmapMetric">Mean Cα-lDDT heatmap</span></label>
+          <label class="checkbox-label studio-lddt-unavailable" id="studioRmsd2DMetricLabel"><input type="checkbox" class="studio-metric-cb" value="rmsd2d_heatmap" disabled onchange="handleStudioMetricChange(this)" /> <span data-i18n="studioRmsd2DHeatmapMetric">RMSD 2D heatmap</span></label>
+        </div>
+        <div id="studioLddtHeatmapControls" class="studio-lddt-controls">
+          <div class="control-row">
+            <label><span data-i18n="studioLddtPairs">Pares considerados</span>
+              <select id="studioLddtHeatmapMode" onchange="onStudioLddtModeChange()">
+                <option value="all" data-i18n="trajLddtModeTotal">Total</option>
+                <option value="intra" data-i18n="trajLddtModeIntra">Intra-cadeia</option>
+                <option value="inter" data-i18n="trajLddtModeInter">Inter-cadeias (agregado)</option>
+              </select>
+            </label>
+            <label><span data-i18n="studioLddtChain">Cadeia</span>
+              <select id="studioLddtHeatmapChain" onchange="renderStudio()"><option value="all" data-i18n="trajLddtChainAll">Todas</option></select>
+            </label>
+          </div>
+          <div id="studioLddtHeatmapStatus" class="studio-lddt-status" data-i18n="studioLddtHeatmapHint">Processe um XTC com Mean Cα-lDDT selecionado na aba Processar XTC.</div>
         </div>
         <label class="checkbox-label" style="margin-top:8px;">
           <input type="checkbox" id="panelLetters" checked onchange="renderStudio()" />
@@ -1115,10 +1215,10 @@
       <div class="control-row" style="margin-top:8px;">
         <label><span data-i18n="lblDpi">DPI do PNG</span>
           <select id="exportDpi">
-            <option value="150">150 DPI (Tela)</option>
+            <option value="150" data-i18n="optDpiScreen">150 DPI (Tela)</option>
             <option value="300" selected>300 DPI (Publicação)</option>
             <option value="500">500 DPI (Elsevier Combo)</option>
-            <option value="600">600 DPI (Alta Res.)</option>
+            <option value="600" data-i18n="optDpiHigh">600 DPI (Alta Res.)</option>
           </select>
         </label>
         <label><span data-i18n="lblFontSize">Fonte (pt)</span>
@@ -1257,7 +1357,7 @@
         <label><span data-i18n="trajLigand">Resíduo do ligante</span><input id="trajectoryLigand" type="text" value="LIG" data-i18n-placeholder="trajLigandPlaceholder" placeholder="Ex.: LIG, IGP, IYP" /></label>
       </div>
       <div class="control-row">
-        <label class="trajectory-cutoff-label"><span data-i18n="trajCutoff">Cutoff de contatos (Å)</span><input id="trajectoryCutoff" type="number" value="4.0" min="1" max="15" step="0.1" /></label>
+        <label id="trajectoryCutoffLabel"><span data-i18n="trajCutoff">Distância limite para contatos (Å)</span><input id="trajectoryCutoff" type="number" value="4.0" min="1" max="15" step="0.1" /></label>
         <label><span data-i18n="trajStride">Stride (frames)</span><input id="trajectoryStride" type="number" value="1" min="1" step="1" /></label>
       </div>
       <div class="control-group">
@@ -1285,11 +1385,20 @@
           </select>
         </label>
       </div>
+      <div class="control-group">
+        <label><span data-i18n="trajLddtReference">Referência para lDDT</span>
+          <select id="trajectoryLddtReference">
+            <option value="struct" selected data-i18n="trajLddtReferenceStructure">Estrutura (.pdb/.gro)</option>
+            <option value="f0" data-i18n="trajLddtReferenceFrame0">Primeiro frame processado da trajetória</option>
+          </select>
+        </label>
+      </div>
+      <p class="field-hint trajectory-lddt-full-hint" data-i18n="trajLddtFullTrajectoryHint">O Mean Cα-lDDT é calculado ao longo de toda a trajetória, usando todos os frames considerados pelo stride geral. O heatmap pode ser selecionado em Análise & Dados e também está disponível no Estúdio de Figura para compor figuras com outras métricas.</p>
       <div class="control-row">
         <label><span data-i18n="trajWindowStart">Início da janela (ns)</span><input id="trajectoryWindowStart" type="number" step="any" data-i18n-placeholder="trajWindowAuto" placeholder="Trajetória completa" /></label>
         <label><span data-i18n="trajWindowEnd">Fim da janela (ns)</span><input id="trajectoryWindowEnd" type="number" step="any" data-i18n-placeholder="trajWindowAuto" placeholder="Trajetória completa" /></label>
       </div>
-      <p class="field-hint trajectory-window-hint" data-i18n="trajWindowHint">A janela temporal definida aqui se aplica somente aos cálculos de RMSF e frequência de contatos. RMSD e Rg são calculados ao longo de toda a trajetória.</p>
+      <p class="field-hint trajectory-window-hint" data-i18n="trajWindowHint">A janela temporal definida aqui se aplica somente aos cálculos de RMSF e frequência de contatos. RMSD, Rg e lDDT são calculados ao longo de toda a trajetória.</p>
       <div class="control-group">
         <label><span data-i18n="trajLengthUnit">Unidade de comprimento</span>
           <select id="trajectoryLengthUnit">
@@ -1307,7 +1416,11 @@
         <label class="checkbox-label"><input type="checkbox" id="trajectoryChkRg" checked /><span data-i18n="trajMetricRg">Raio de giro (Rg)</span></label>
         <label class="checkbox-label"><input type="checkbox" id="trajectoryChkRmsf" checked /><span data-i18n="trajMetricRmsf">RMSF (por cadeia)</span></label>
         <label class="checkbox-label"><input type="checkbox" id="trajectoryChkContacts" checked /><span data-i18n="trajMetricContacts">Frequência de contatos</span></label>
+        <label class="checkbox-label"><input type="checkbox" id="trajectoryChkLddt" /><span data-i18n="trajMetricLddt">Mean lDDT (Cα por resíduo)</span></label>
+        <label class="checkbox-label"><input type="checkbox" id="trajectoryChkRmsd2D" /><span data-i18n="trajMetricRmsd2D">RMSD 2D (todos contra todos, backbone)</span></label>
       </div>
+      <div class="trajectory-method-hint" data-i18n="trajLddtMethod">lDDT baseado em Cα: compara distâncias entre resíduos separados por até 15 Å na referência, usando tolerâncias de 0,5, 1, 2 e 4 Å. O resultado é expresso de 0 a 100. As distâncias entre cadeias são avaliadas separadamente das distâncias dentro da mesma cadeia. Não requer superposição global e não mede mobilidade ou função diretamente. Não é aplicada correção PBC adicional; use moléculas inteiras e confira os identificadores de cadeia.</div>
+      <div class="trajectory-method-hint" data-i18n="trajRmsd2DMethod">RMSD 2D: cada frame selecionado pelo stride geral é primeiro alinhado à mesma referência usada no RMSD (estrutura ou primeiro frame processado). Depois, todos os pares são comparados nesse referencial comum, sem novo ajuste independente para cada par. São usados automaticamente os átomos Backbone (N, CA, C), com ponderação por massa como no RMSD Backbone do MolDynLab. A matriz é simétrica, com diagonal zero. O custo cresce aproximadamente com o quadrado do número de frames; aumente o stride para trajetórias grandes. Não é aplicada correção PBC adicional.</div>
       <div class="trajectory-method-hint" data-i18n="trajContactMethod">Método de contato: cada resíduo é contado no máximo uma vez por frame quando qualquer par átomo proteína–átomo ligante está dentro do cutoff. Frequência = frames com contato / frames analisados. Não é aplicada correção de imagem mínima periódica adicional.</div>
       <div class="trajectory-method-hint" data-i18n="trajChainSplitHint">O RMSF é gerado separadamente para cada cadeia identificada. A numeração original dos resíduos é preservada; a numeração contínua entre cadeias não faz com que elas sejam combinadas.</div>
     </div>
@@ -1540,7 +1653,10 @@ function parseStruct(txt, isGro) {
         atomField.push(l.substr(12, 4));
         explicitElement.push(l.length >= 78 ? l.substring(76, 78).trim() : '');
         resn.push(l.substr(17, 4).trim());
-        ch.push(l.substr(21, 1).trim());
+        const pdbChain = l.substr(21, 1).trim();
+        const segId = l.length >= 76 ? l.substring(72, 76).trim() : '';
+        const segMatch = segId.match(/^(?:PRO|HET)([A-Z0-9])$/i);
+        ch.push(pdbChain || (segMatch ? segMatch[1].toUpperCase() : segId));
         rid.push(parseInt(l.substr(22, 4), 10));
         ic.push(l.substr(26, 1).trim());
         xyz.push(+l.substr(30, 8) / 10, +l.substr(38, 8) / 10, +l.substr(46, 8) / 10);
@@ -1609,7 +1725,7 @@ function parseStruct(txt, isGro) {
     }
   });
 
-  return { n, name, element, elementSource, resn, xyz, res, prot, multiModel };
+  return { n, name, element, elementSource, resn, xyz, res, prot, multiModel, hasChainIds: hasCh }
 }
 </script>
 <script id="xtcWorkerCode" type="text/plain">
@@ -1661,6 +1777,36 @@ function fit(ref,mob,w,W){const n=w.length;let cx=0,cy=0,cz=0;
   const[lam,q]=eig4([[xx+yy+zz,yz-zy,zx-xz,xy-yx],[yz-zy,xx-yy-zz,xy+yx,zx+xz],[zx-xz,xy+yx,-xx+yy-zz,yz+zy],[xy-yx,zx+xz,yz+zy,-xx-yy+zz]]);
   const[a,b,c,d]=q;R9[0]=a*a+b*b-c*c-d*d;R9[1]=2*(b*c-a*d);R9[2]=2*(b*d+a*c);R9[3]=2*(b*c+a*d);R9[4]=a*a-b*b+c*c-d*d;R9[5]=2*(c*d-a*b);R9[6]=2*(b*d-a*c);R9[7]=2*(c*d+a*b);R9[8]=a*a-b*b-c*c+d*d;
   CM[0]=cx;CM[1]=cy;CM[2]=cz;return Math.sqrt(Math.max(0,(g-2*lam)/W))}
+// Put each sampled Backbone frame into one common reference frame, using
+// the exact rotation/translation already calculated by fit() against refBB.
+// This mirrors the MDAnalysis workflow: align the whole trajectory once to a
+// common reference, then calculate pairwise RMSD without refitting each pair.
+function alignBackboneFrameToReference(coords, rotation, center) {
+  const aligned = new Float32Array(coords.length);
+  for (let p = 0; p < coords.length; p += 3) {
+    const x = coords[p] - center[0];
+    const y = coords[p + 1] - center[1];
+    const z = coords[p + 2] - center[2];
+    aligned[p]     = rotation[0] * x + rotation[1] * y + rotation[2] * z;
+    aligned[p + 1] = rotation[3] * x + rotation[4] * y + rotation[5] * z;
+    aligned[p + 2] = rotation[6] * x + rotation[7] * y + rotation[8] * z;
+  }
+  return aligned;
+}
+
+// Mass-weighted RMSD between frames already aligned to the same reference.
+// No second pair-specific fit is performed. Coordinates and values are in nm
+// internally; the selected output unit is applied only when storing the matrix.
+function pairwiseRmsdCommonFrame(a, b, weights, totalWeight) {
+  let sum = 0;
+  for (let i = 0; i < weights.length; i++) {
+    const p = i * 3, w = weights[i];
+    const dx = a[p] - b[p], dy = a[p + 1] - b[p + 1], dz = a[p + 2] - b[p + 2];
+    sum += w * (dx * dx + dy * dy + dz * dz);
+  }
+  return Math.sqrt(Math.max(0, sum / totalWeight));
+}
+
 const gather=(co,idx,o)=>{for(let i=0;i<idx.length;i++){const a=idx[i]*3;o[3*i]=co[a];o[3*i+1]=co[a+1];o[3*i+2]=co[a+2]}};
 function centered(xyz,idx,w,W){const o=new Float64Array(idx.length*3);gather(xyz,idx,o);let c=[0,0,0];
   idx.forEach((_,i)=>{for(let k=0;k<3;k++)c[k]+=w[i]*o[3*i+k]});c=c.map(v=>v/W);return{c,o}}
@@ -1686,6 +1832,111 @@ function refPdb(S){const L=[];let n=0,pc=null;const f=v=>(v*10).toFixed(3).padSt
     for(let a=r.a0;a<r.a1;a++){const nm=S.name[a],an=nm.length<4?' '+nm.padEnd(3):nm.slice(0,4);
       L.push('ATOM  '+String(++n%100000).padStart(5)+' '+an+' '+r.name.slice(0,3).padStart(3)+' '+r.chain.slice(0,1)+String(((r.rid%10000)+10000)%10000).padStart(4)+'    '+f(S.xyz[3*a])+f(S.xyz[3*a+1])+f(S.xyz[3*a+2])+'  1.00  0.00')}}
   L.push('TER','END');return L.join('\n')+'\n'}
+
+// Build a fixed C-alpha neighbor list from the chosen reference structure.
+// Coordinates are in nm internally; 1.5 nm corresponds to the standard 15 A inclusion radius.
+function buildLddtPairs(refCa, caRes, residues) {
+  const cutoff = 1.5, cutoff2 = cutoff * cutoff, cellSize = cutoff;
+  const buckets = new Map();
+  const raw = { intra: [], inter: [] };
+  const interfaceLabels = {};
+  const keyOf = (x, y, z) => `${x},${y},${z}`;
+  for (let i = 0; i < caRes.length; i++) {
+    const x = refCa[3*i], y = refCa[3*i+1], z = refCa[3*i+2];
+    const ix = Math.floor(x / cellSize), iy = Math.floor(y / cellSize), iz = Math.floor(z / cellSize);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const bucket = buckets.get(keyOf(ix+dx, iy+dy, iz+dz));
+      if (!bucket) continue;
+      for (const j of bucket) {
+        const ri = caRes[i], rj = caRes[j];
+        if (ri === rj) continue;
+        const ddx = x - refCa[3*j], ddy = y - refCa[3*j+1], ddz = z - refCa[3*j+2];
+        const d2 = ddx*ddx + ddy*ddy + ddz*ddz;
+        if (d2 >= cutoff2) continue;
+        const pair = [j, i, Math.sqrt(d2)];
+        const chainI = String(residues[ri].chain || 'A');
+        const chainJ = String(residues[rj].chain || 'A');
+        if (chainI === chainJ) {
+          raw.intra.push(pair);
+        } else {
+          raw.inter.push(pair);
+          const names = [chainI, chainJ].sort((a,b) => a.localeCompare(b));
+          const key = `pair_${names.join('_')}`;
+          if (!raw[key]) raw[key] = [];
+          raw[key].push(pair);
+          interfaceLabels[key] = `${names[0]}–${names[1]}`;
+        }
+      }
+    }
+    const key = keyOf(ix, iy, iz);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(i);
+  }
+  const pack = pairs => {
+    const ii = new Uint32Array(pairs.length), jj = new Uint32Array(pairs.length), dd = new Float64Array(pairs.length);
+    const degree = new Uint32Array(caRes.length);
+    for (let k = 0; k < pairs.length; k++) {
+      const [i,j,d] = pairs[k]; ii[k]=i; jj[k]=j; dd[k]=d; degree[i]++; degree[j]++;
+    }
+    return { i:ii, j:jj, d:dd, degree, nPairs:pairs.length };
+  };
+  const intra = pack(raw.intra), inter = pack(raw.inter);
+  const interfaces = {};
+  Object.keys(interfaceLabels).sort().forEach(key => { interfaces[key] = pack(raw[key]); });
+  const allDegree = new Uint32Array(caRes.length);
+  for (let i = 0; i < caRes.length; i++) allDegree[i] = intra.degree[i] + inter.degree[i];
+  const chains = [...new Set(residues.map(r => String(r.chain || 'A')))].sort((a,b) => a.localeCompare(b));
+  return { all:{ degree:allDegree, nPairs:intra.i.length + inter.i.length }, intra, inter, interfaces, interfaceLabels, chains };
+}
+function calcLddtResidueScores(pairSet, frameCa, caRes, nResidues) {
+  const sums = new Float64Array(caRes.length);
+  for (let k = 0; k < pairSet.i.length; k++) {
+    const i = pairSet.i[k], j = pairSet.j[k];
+    const dx = frameCa[3*i]-frameCa[3*j], dy = frameCa[3*i+1]-frameCa[3*j+1], dz = frameCa[3*i+2]-frameCa[3*j+2];
+    const delta = Math.abs(Math.hypot(dx,dy,dz) - pairSet.d[k]);
+    const contribution = ((delta < 0.05 ? 1 : 0) + (delta < 0.10 ? 1 : 0) + (delta < 0.20 ? 1 : 0) + (delta < 0.40 ? 1 : 0)) * 0.25;
+    sums[i] += contribution; sums[j] += contribution;
+  }
+  const scores = new Float32Array(nResidues); scores.fill(NaN);
+  for (let i = 0; i < caRes.length; i++) {
+    const degree = pairSet.degree[i];
+    if (degree) scores[caRes[i]] = sums[i] / degree;
+  }
+  return scores;
+}
+
+// Combine intra- and inter-chain contributions into the pair-weighted total score.
+// This avoids calculating every C-alpha pair twice for the overall metric.
+function combineLddtResidueScores(intraScores, interScores, intraSet, interSet, caRes, nResidues) {
+  const scores = new Float32Array(nResidues); scores.fill(NaN);
+  for (let ci = 0; ci < caRes.length; ci++) {
+    const intraN = intraSet.degree[ci], interN = interSet.degree[ci], totalN = intraN + interN;
+    if (!totalN) continue;
+    const ri = caRes[ci];
+    const intraSum = intraN ? intraScores[ri] * intraN : 0;
+    const interSum = interN ? interScores[ri] * interN : 0;
+    scores[ri] = (intraSum + interSum) / totalN;
+  }
+  return scores;
+}
+
+function lddtPdb(S, scores) {
+  const base = refPdb(S).split('\n');
+  const out = []; let cursor = 0;
+  for (let ri = 0; ri < S.prot.length; ri++) {
+    const r = S.prot[ri];
+    for (let a = r.a0; a < r.a1; a++) {
+      while (cursor < base.length && !base[cursor].startsWith('ATOM  ')) { if (base[cursor]) out.push(base[cursor]); cursor++; }
+      if (cursor >= base.length) break;
+      const value = Number.isFinite(scores[ri]) ? scores[ri] : -1;
+      const bfactor = value.toFixed(2).padStart(6);
+      out.push(base[cursor].slice(0,60) + bfactor + base[cursor].slice(66));
+      cursor++;
+    }
+  }
+  out.push('TER','END');
+  return out.join('\n')+'\n';
+}
 
 function forEachFrameSync(file, natoms, cb) {
   const reader = new FileReaderSync();
@@ -1729,13 +1980,13 @@ self.onmessage = function(e) {
     const warn = [];
     if (S.multiModel) warn.push('Estrutura com múltiplos modelos (ENDMDL): apenas o 1º modelo foi utilizado.');
 
-    const bb = [], ca = [], caRes = [], bbRes = [], pa = [];
+    const bb = [], ca = [], caRes = [], bbRes = [], pa = [], lddtCaAtoms = [];
     S.prot.forEach((r, ri) => {
       for (let a = r.a0; a < r.a1; a++) {
         pa.push(a);
         const n = S.name[a].toUpperCase();
         if (n === 'N' || n === 'CA' || n === 'C') {
-          if (n === 'CA') { ca.push(bb.length); caRes.push(ri); }
+          if (n === 'CA') { ca.push(bb.length); caRes.push(ri); lddtCaAtoms.push(a); }
           bbRes.push(ri);
           bb.push(a);
         }
@@ -1756,7 +2007,9 @@ self.onmessage = function(e) {
       }
     });
     if (!lig.length) {
-      warn.push(`Ligante "${o.lig}" não encontrado: RMSD do ligante e contatos foram pulados.`);
+      if (o.m.includes('rmsd') || o.m.includes('contacts')) {
+        warn.push(`Ligante "${o.lig}" não encontrado: RMSD do ligante e contatos foram pulados.`);
+      }
     } else if (ligCopies > 1) {
       warn.push(`Foram encontradas ${ligCopies} cópias do ligante "${o.lig}" (${lig.length} átomos no total): RMSD e contatos consideram todas as cópias em conjunto.`);
     }
@@ -1778,8 +2031,74 @@ self.onmessage = function(e) {
     };
     if (o.ref === 'struct') mkRef(S.xyz);
 
+    let lddtPairSets = null;
+    const lddtCaFrame = new Float64Array(lddtCaAtoms.length * 3);
+    const lddtSums = {
+      all: new Float64Array(S.prot.length),
+      intra: new Float64Array(S.prot.length),
+      inter: new Float64Array(S.prot.length)
+    };
+    const lddtFrameCounts = {
+      all: new Uint32Array(S.prot.length),
+      intra: new Uint32Array(S.prot.length),
+      inter: new Uint32Array(S.prot.length)
+    };
+    const lddtHeatmap = { times: [], all: [], intra: [], inter: [], labels: [], chains: [], chainByResidue: [], interfaceLabels: {}, minimum: {} };
+    let lddtReferenceXYZ = null;
+    let lddtCategories = ['all','intra','inter'];
+    const MAX_LDDT_HEATMAP_FRAMES = 500;
+    // Mean lDDT uses every trajectory frame selected by the general XTC stride.
+    // The heatmap is automatically downsampled for display only.
+    let lddtHeatStrideEffective = 1;
+    let nLddtFrames = 0;
+    const compactLddtHeatmap = () => {
+      for (const key of Object.keys(lddtHeatmap)) {
+        if (Array.isArray(lddtHeatmap[key]) && key !== 'labels' && key !== 'chains' && key !== 'chainByResidue') {
+          lddtHeatmap[key] = lddtHeatmap[key].filter((_, index) => index % 2 === 0);
+        }
+      }
+      lddtHeatStrideEffective *= 2;
+    };
+    const initLddtReference = xyz => {
+      const caReference = new Float64Array(lddtCaAtoms.length * 3);
+      gather(xyz, lddtCaAtoms, caReference);
+      lddtPairSets = buildLddtPairs(caReference, caRes, S.prot);
+      lddtReferenceXYZ = Float32Array.from(xyz);
+      if (!lddtPairSets.all.nPairs) {
+        throw new Error('lDDT: não foi possível encontrar pares de Cα de resíduos diferentes dentro de 15 Å na estrutura de referência. Verifique a estrutura e a seleção de cadeias.');
+      }
+      if (!lddtPairSets.intra.i.length) warn.push('lDDT: nenhum par intra-cadeia foi identificado na referência.');
+      if (!lddtPairSets.inter.i.length) warn.push('lDDT: nenhum par inter-cadeias foi identificado na referência. Confira se a estrutura possui identificadores de cadeia corretos.');
+      for (const key of Object.keys(lddtPairSets.interfaces)) {
+        lddtSums[key] = new Float64Array(S.prot.length);
+        lddtFrameCounts[key] = new Uint32Array(S.prot.length);
+        lddtHeatmap[key] = [];
+      }
+      lddtCategories = ['all','intra','inter', ...Object.keys(lddtPairSets.interfaces)];
+      for (const category of lddtCategories) {
+        const minValues = new Float32Array(S.prot.length);
+        minValues.fill(Infinity);
+        lddtHeatmap.minimum[category] = minValues;
+      }
+      lddtHeatmap.chains = lddtPairSets.chains;
+      lddtHeatmap.chainByResidue = S.prot.map(r => r.chain || 'A');
+      lddtHeatmap.interfaceLabels = lddtPairSets.interfaceLabels;
+    };
+    if (o.m.includes('lddt')) {
+      if (!lddtCaAtoms.length) throw new Error('lDDT requer átomos Cα reconhecíveis na estrutura.');
+      if (lddtCaAtoms.length < S.prot.length) warn.push(`lDDT: ${S.prot.length - lddtCaAtoms.length} resíduos proteicos não possuem Cα reconhecível e ficarão sem pontuação.`);
+      if (!S.hasChainIds) warn.push('lDDT: a estrutura não contém identificadores de cadeia PDB explícitos; a separação intra/inter-cadeia depende da inferência por conectividade e numeração. Verifique os rótulos das cadeias.');
+      if (o.lddtRef === 'struct') initLddtReference(S.xyz);
+      lddtHeatmap.labels = S.prot.map(r => `${r.chain}:${r.rid} ${r.name}`);
+    }
+
     const mB = new Float64Array(bb.length * 3), mL = new Float64Array(lig.length * 3);
     const T = [], rB = [], rL = [], rg = [];
+    const rmsd2dFrames = [];
+    const rmsd2dTimes = [];
+    let rmsd2dTooLarge = false;
+    const MAX_RMSD2D_FRAMES = 600;
+    const MAX_RMSD2D_ATOM_COMPARISONS = 80000000;
     const sm = new Float64Array(rf.length * 3), sm2 = new Float64Array(rf.length * 3);
     const cnt = new Float64Array(S.prot.length);
     let nF = 0, nC = 0, nR = 0;
@@ -1792,20 +2111,79 @@ self.onmessage = function(e) {
     let lastProgTime = 0;
 
     const total = forEachFrameSync(xtcFile, S.n, (co, time, idx, off, totalBytes) => {
-      const now = Date.now();      if (now - lastProgTime > 120 || off >= totalBytes) {
+      const now = Date.now();
+      if (now - lastProgTime > 120 || off >= totalBytes) {
         lastProgTime = now;
         const pct = totalBytes > 0 ? Math.min(100, (off / totalBytes) * 100) : 100;
-        self.postMessage({ type: 'progress', pct, idx, nF });
+          self.postMessage({ type: 'progress', pct, idx, nF, stride: o.stride });
       }
       if (idx % o.stride) return;
 
       const t = o.dt != null ? idx * o.dt : time;
       gather(co, bb, mB);
       if (!haveRef) mkRef(co);
+      if (o.m.includes('lddt') && !lddtPairSets && o.lddtRef === 'f0') initLddtReference(co);
 
       T.push(t);
       nF++;
       rB.push(fit(refBB, mB, wB, WB));
+
+      // Each frame is aligned once to the same selected reference (PDB/GRO or
+      // first processed frame), exactly as for the conventional Backbone RMSD.
+      // The pairwise matrix is then evaluated in that common coordinate frame;
+      // no independent refit is performed for each pair. Only frames selected
+      // by the general XTC stride are retained; never apply a hidden second stride.
+      if (o.m.includes('rmsd2d') && !rmsd2dTooLarge) {
+        const nextCount = rmsd2dFrames.length + 1;
+        const estimatedAtomComparisons = (nextCount * (nextCount - 1) / 2) * bb.length;
+        if (nextCount > MAX_RMSD2D_FRAMES || estimatedAtomComparisons > MAX_RMSD2D_ATOM_COMPARISONS) {
+          rmsd2dTooLarge = true;
+          rmsd2dFrames.length = 0; rmsd2dTimes.length = 0;
+        } else {
+          // fit() above has just updated R9/CM for this frame against refBB.
+          rmsd2dFrames.push(alignBackboneFrameToReference(mB, R9, CM));
+          rmsd2dTimes.push(t / 1000);
+        }
+      }
+
+      // lDDT is intentionally evaluated over the full trajectory, independently
+      // of the RMSF/contact analysis window (inW). It still respects the general
+      // XTC stride applied above.
+      if (o.m.includes('lddt')) {
+        gather(co, lddtCaAtoms, lddtCaFrame);
+        const frameScores = {
+          intra: calcLddtResidueScores(lddtPairSets.intra, lddtCaFrame, caRes, S.prot.length),
+          inter: calcLddtResidueScores(lddtPairSets.inter, lddtCaFrame, caRes, S.prot.length)
+        };
+        for (const key of Object.keys(lddtPairSets.interfaces)) {
+          frameScores[key] = calcLddtResidueScores(lddtPairSets.interfaces[key], lddtCaFrame, caRes, S.prot.length);
+        }
+        frameScores.all = combineLddtResidueScores(
+          frameScores.intra, frameScores.inter, lddtPairSets.intra, lddtPairSets.inter, caRes, S.prot.length
+        );
+        for (const category of lddtCategories) {
+          const values = frameScores[category];
+          const minimums = lddtHeatmap.minimum[category];
+          for (let ri = 0; ri < values.length; ri++) {
+            if (!Number.isFinite(values[ri])) continue;
+            lddtSums[category][ri] += values[ri];
+            lddtFrameCounts[category][ri]++;
+            const value100 = values[ri] * 100;
+            if (value100 < minimums[ri]) minimums[ri] = value100;
+          }
+        }
+        if (nLddtFrames % lddtHeatStrideEffective === 0) {
+          lddtHeatmap.times.push(t / 1000);
+          lddtHeatmap.all.push(Float32Array.from(frameScores.all, v => Number.isFinite(v) ? v * 100 : NaN));
+          lddtHeatmap.intra.push(Float32Array.from(frameScores.intra, v => Number.isFinite(v) ? v * 100 : NaN));
+          lddtHeatmap.inter.push(Float32Array.from(frameScores.inter, v => Number.isFinite(v) ? v * 100 : NaN));
+          for (const key of Object.keys(lddtPairSets.interfaces)) {
+            lddtHeatmap[key].push(Float32Array.from(frameScores[key], v => Number.isFinite(v) ? v * 100 : NaN));
+          }
+          if (lddtHeatmap.times.length > MAX_LDDT_HEATMAP_FRAMES) compactLddtHeatmap();
+        }
+        nLddtFrames++;
+      }
 
       if (inW(t)) {
         nR++;
@@ -1872,11 +2250,68 @@ self.onmessage = function(e) {
 
     const f = o.unit === 'A' ? 10 : 1;
     const U = o.unit === 'A' ? 'Å' : 'nm';
+    let rmsd2dHeatmap = null;
+    if (o.m.includes('rmsd2d')) {
+      if (rmsd2dTooLarge) {
+        {
+          const maxFramesByOperations = bb.length > 0
+            ? Math.floor((1 + Math.sqrt(1 + 8 * MAX_RMSD2D_ATOM_COMPARISONS / bb.length)) / 2)
+            : MAX_RMSD2D_FRAMES;
+          const maxAllowedFrames = Math.max(2, Math.min(MAX_RMSD2D_FRAMES, maxFramesByOperations));
+          const suggestedStride = Math.max(1, Math.ceil(total / maxAllowedFrames));
+          const estimatedComparisons = Math.floor(nF * (nF - 1) / 2) * bb.length;
+          const fmtInt = value => Number(value).toLocaleString(o.lang === 'en' ? 'en-US' : 'pt-BR');
+          warn.push(o.lang === 'en'
+            ? `RMSD 2D was skipped by the safety limit. The selected stride (${o.stride}) sampled ${fmtInt(nF)} of ${fmtInt(total)} frames; ${fmtInt(bb.length)} Backbone atoms (N, CA, C) were detected. Estimated workload: ${fmtInt(estimatedComparisons)} atom-pair comparisons; limit: ${fmtInt(MAX_RMSD2D_ATOM_COMPARISONS)} (${maxAllowedFrames} frames maximum for this atom count). Try a stride of at least ${suggestedStride}. Other analyses were completed.`
+            : `RMSD 2D não foi calculado por limite computacional. O stride ${o.stride} selecionou ${fmtInt(nF)} de ${fmtInt(total)} frames; foram reconhecidos ${fmtInt(bb.length)} átomos Backbone (N, CA, C). Carga estimada: ${fmtInt(estimatedComparisons)} comparações átomo-par; limite: ${fmtInt(MAX_RMSD2D_ATOM_COMPARISONS)} (máximo de ${maxAllowedFrames} frames para essa quantidade de átomos). Tente stride igual ou superior a ${suggestedStride}. As demais análises foram concluídas.`);
+        }
+      } else if (rmsd2dFrames.length < 2) {
+        warn.push(o.lang === 'en'
+          ? 'RMSD 2D requires at least two frames selected by the general stride; the matrix was not generated.'
+          : 'RMSD 2D requer pelo menos dois frames selecionados pelo stride geral; a matriz não foi gerada.');
+      } else {
+        const nPairFrames = rmsd2dFrames.length;
+        const matrix = new Float32Array(nPairFrames * nPairFrames);
+        for (let i = 0; i < nPairFrames; i++) {
+          matrix[i * nPairFrames + i] = 0;
+          for (let j = i + 1; j < nPairFrames; j++) {
+            const value = pairwiseRmsdCommonFrame(
+              rmsd2dFrames[i], rmsd2dFrames[j], wB, WB
+            ) * f;
+            matrix[i * nPairFrames + j] = value;
+            matrix[j * nPairFrames + i] = value;
+          }
+          if (i % 4 === 0 || i === nPairFrames - 1) {
+            self.postMessage({ type: 'rmsd2d-progress', done: i + 1, total: nPairFrames });
+          }
+        }
+        rmsd2dHeatmap = {
+          times: rmsd2dTimes.slice(), matrix, size: nPairFrames, unit: U,
+          nAtoms: bb.length, stride: o.stride, framesAnalyzed: nPairFrames,
+          timeRangeNs: { start: rmsd2dTimes[0], end: rmsd2dTimes[rmsd2dTimes.length - 1] }
+        };
+      }
+    }
     const rn = (String(o.rep).match(/\d+/) || ['1'])[0];
-    const sfx = o.sys + '_' + rn;
+    const sfx = (o.sys + '_' + rn).replace(/[^A-Za-z0-9_]/g, '_');
     const files = [];
     const add = (fn, d, pts, c) => files.push({ filename: fn, description: d, points: pts, content: c });
     const fx = v => (v * f).toFixed(6);
+    if (rmsd2dHeatmap) {
+      const csvRows = [`Time (ns) / RMSD (${U}),${rmsd2dHeatmap.times.map(value => value.toFixed(6)).join(',')}`];
+      for (let i = 0; i < rmsd2dHeatmap.size; i++) {
+        const row = new Array(rmsd2dHeatmap.size + 1);
+        row[0] = rmsd2dHeatmap.times[i].toFixed(6);
+        for (let j = 0; j < rmsd2dHeatmap.size; j++) row[j + 1] = rmsd2dHeatmap.matrix[i * rmsd2dHeatmap.size + j].toFixed(6);
+        csvRows.push(row.join(','));
+      }
+      add(
+        `rmsd2d_backbone_${sfx}.csv`,
+        `Matriz RMSD 2D Backbone (N, CA, C), ${rmsd2dHeatmap.size} frames, unidade ${U}`,
+        rmsd2dHeatmap.size * rmsd2dHeatmap.size,
+        '\uFEFF' + csvRows.join('\n') + '\n'
+      );
+    }
     const RL = o.rmsfSel === 'bb' ? 'backbone N,CA,C' : 'Cα';
     const winStr = (o.winB != null || o.winE != null) ? `${o.winB ?? 'inicio'} - ${o.winE ?? 'fim'} ns` : 'trajetoria completa';
     const chains = [...new Set(S.prot.map(r => r.chain))];
@@ -1980,13 +2415,113 @@ self.onmessage = function(e) {
       warn.push('Nenhum frame dentro da janela de análise: contatos pulados.');
     }
 
+    if (o.m.includes('lddt') && !nLddtFrames) {
+      warn.push('Nenhum frame processado na trajetória para o cálculo de lDDT.');
+    }
+    if (o.m.includes('lddt') && nLddtFrames) {
+      const meanScores = {};
+      for (const category of lddtCategories) {
+        meanScores[category] = Array.from(lddtSums[category], (sum, ri) =>
+          lddtFrameCounts[category][ri] ? 100 * sum / lddtFrameCounts[category][ri] : NaN
+        );
+      }
+      const pairCounts = {};
+      for (const category of lddtCategories) {
+        pairCounts[category] = new Uint32Array(S.prot.length);
+        const pairSet = lddtPairSets.interfaces[category] || lddtPairSets[category];
+        for (let ci = 0; ci < caRes.length; ci++) pairCounts[category][caRes[ci]] = pairSet.degree[ci];
+      }
+      const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+      const fmt = v => Number.isFinite(v) ? v.toFixed(3) : 'NA';
+      let tMinNs = NaN, tMaxNs = NaN;
+      if (T.length) {
+        let minPs = T[0], maxPs = T[0];
+        for (let ti = 1; ti < T.length; ti++) {
+          if (T[ti] < minPs) minPs = T[ti];
+          if (T[ti] > maxPs) maxPs = T[ti];
+        }
+        tMinNs = minPs / 1000;
+        tMaxNs = maxPs / 1000;
+      }
+      const summaryRows = [];
+      const summarizeSet = (name, set, label = name) => {
+        const scores = meanScores[name];
+        let weightedNumerator = 0, weightedDenominator = 0;
+        const eligible = [];
+        for (let ri = 0; ri < S.prot.length; ri++) {
+          const degree = pairCounts[name][ri], value = scores[ri];
+          if (degree > 0 && Number.isFinite(value)) {
+            weightedNumerator += degree * value;
+            weightedDenominator += degree;
+            eligible.push(value);
+          }
+        }
+        const weighted = weightedDenominator ? weightedNumerator / weightedDenominator : NaN;
+        const equal = eligible.length ? eligible.reduce((a,b)=>a+b,0)/eligible.length : NaN;
+        summaryRows.push(`# ${label}: reference_pairs=${set.nPairs}; residues_with_pairs=${eligible.length}; pair_weighted_mean=${fmt(weighted)}; equal_residue_mean=${fmt(equal)}`);
+      };
+      summarizeSet('all', lddtPairSets.all, 'total');
+      summarizeSet('intra', lddtPairSets.intra, 'intra_chain');
+      summarizeSet('inter', lddtPairSets.inter, 'inter_chain');
+      for (const key of Object.keys(lddtPairSets.interfaces)) summarizeSet(key, lddtPairSets.interfaces[key], lddtPairSets.interfaceLabels[key]);
+      const referenceDescription = o.lddtRef === 'struct' ? `structure_file:${pdbName}` : 'first_processed_frame_of_full_trajectory';
+      const csvRows = [
+        '# MolDynLab per-residue Mean C-alpha lDDT; score range 0-100; C-alpha-only trajectory adaptation, not pLDDT.',
+        `# Reference:${referenceDescription}`,
+        `# Full_trajectory_time_range_ns:${fmt(tMinNs)}-${fmt(tMaxNs)}; frames_analyzed:${nLddtFrames}; general_XTC_stride:${o.stride}`,
+        '# Reference C-alpha pairs within 15 A; distance-difference thresholds: 0.5, 1, 2, 4 A.',
+        '# Fixed reference pair list; each per-residue score averages all reference pairs incident to that residue, then averages across processed trajectory frames.',
+        '# Interface summaries below are included in this same CSV; pair-weighted means weight each reference pair equally.',
+        ...summaryRows,
+        [
+          'chain','residue_number','residue_name','CA_neighbors_total','CA_neighbors_intra_chain','CA_neighbors_inter_chain',
+          'mean_lDDT_total_0_100','mean_lDDT_intra_chain_0_100','mean_lDDT_inter_chain_0_100',
+          ...Object.keys(lddtPairSets.interfaces).flatMap(key => [`CA_neighbors_${key}`,`mean_lDDT_${key}_0_100`]),'frames_analyzed'
+        ].join(',')
+      ];
+      S.prot.forEach((r, ri) => {
+        csvRows.push([
+          csvCell(r.chain), csvCell(r.rid), csvCell(r.name), pairCounts.all[ri], pairCounts.intra[ri], pairCounts.inter[ri],
+          fmt(meanScores.all[ri]), fmt(meanScores.intra[ri]), fmt(meanScores.inter[ri]),
+          ...Object.keys(lddtPairSets.interfaces).flatMap(key => [pairCounts[key][ri], fmt(meanScores[key][ri])]), nLddtFrames
+        ].join(','));
+      });
+      add(
+        `mean_lddt_${sfx}.csv`,
+        `Mean Cα-lDDT por resíduo (0–100) em toda a trajetória; referência: ${referenceDescription}; ${nLddtFrames} frames`,
+        S.prot.length,
+        csvRows.join('\n') + '\n'
+      );
+
+      add(
+        `mean_lddt_${sfx}.pdb`,
+        'PDB da proteína com Mean Cα-lDDT total por resíduo no campo B-factor (resíduos sem pontuação = -1.00)',
+        S.prot.length,
+        'REMARK 950 Mean C-alpha lDDT (0-100) stored in the PDB B-factor field; this is not pLDDT.\n' +
+        `REMARK 950 Reference: ${o.lddtRef === 'struct' ? pdbName : 'first processed frame of full trajectory'}\n` +
+        `REMARK 950 Full trajectory: ${nLddtFrames} frames; ${fmt(tMinNs)}-${fmt(tMaxNs)} ns; stride ${o.stride}\n` +
+        'REMARK 950 Reference C-alpha pair radius: 15 A; distance-difference thresholds: 0.5, 1, 2, 4 A.\n' +
+        `REMARK 950 PyMOL: spectrum b, red_yellow_green, mean_lddt_${sfx}, minimum=0, maximum=100\n` +
+        lddtPdb({ ...S, xyz: lddtReferenceXYZ || S.xyz }, meanScores.all)
+      );
+      lddtHeatmap.framesAnalyzed = nLddtFrames;
+      lddtHeatmap.reference = o.lddtRef;
+      lddtHeatmap.timeRangeNs = { start: T.length ? Math.min(...T) / 1000 : null, end: T.length ? Math.max(...T) / 1000 : null };
+      lddtHeatmap.interfaceLabels = lddtPairSets.interfaceLabels;
+      lddtHeatmap.heatStrideRequested = 1;
+      lddtHeatmap.heatStrideEffective = lddtHeatStrideEffective;
+      lddtHeatmap.maxHeatmapFrames = MAX_LDDT_HEATMAP_FRAMES;
+      lddtHeatmap.cutoffAngstrom = 15;
+      lddtHeatmap.thresholdsAngstrom = [0.5,1,2,4];
+    }
+
     // GRO has no PDB-style residue labels; export a protein reference for
     // Plot MD residue mapping when RMSF is requested without contacts.
     if (/\.gro$/i.test(pdbName) && o.m.includes('rmsf') && !files.some(file => /^ref\.pdb$/i.test(file.filename))) {
       add('ref.pdb', `Referência: ${S.prot.length} resíduos de proteína, cadeia(s) ${chains.join(',')}`, S.prot.length, refPdb(S));
     }
 
-    self.postMessage({ type: 'done', result: { files, warnings: warn, nFrames: nF, total } });
+    self.postMessage({ type: 'done', result: { files, warnings: warn, nFrames: nF, total, lddtHeatmap: o.m.includes('lddt') && nLddtFrames ? lddtHeatmap : null, rmsd2dHeatmap } });
   } catch (err) {
     self.postMessage({ type: 'error', message: err.message || String(err) });
   }
@@ -2008,14 +2543,20 @@ const I18N = {
     trajSecIdentity: '2. Sistema e réplica', trajSystem: 'Sistema', trajReplica: 'Réplica',
     trajSystemPlaceholder: 'Ex.: IGPD_1271', trajReplicaPlaceholder: '1, 2, 3...',
     trajSecParameters: '3. Seleções e parâmetros', trajLigand: 'Resíduo do ligante',
-    trajLigandPlaceholder: 'Ex.: LIG, IGP, IYP', trajCutoff: 'Distância de contato (Å)', trajStride: 'Intervalo de frames (stride)',
+    trajLigandPlaceholder: 'Ex.: LIG, IGP, IYP', trajCutoff: 'Distância limite para contatos (Å)', trajStride: 'Intervalo de frames (stride)',
     trajReference: 'Referência para RMSD', trajReferenceStructure: 'Estrutura (.pdb/.gro)', trajReferenceFrame0: 'Frame 0 da trajetória',
     trajLigandFit: 'Referencial do RMSD do ligante', trajFitLigand: 'Ajuste no próprio ligante', trajFitBackbone: 'Ajuste no backbone proteico', trajLigandFitHint: 'Ajuste no próprio ligante: avalia mudanças conformacionais internas. Ajuste no backbone proteico: avalia a estabilidade da pose do ligante em relação à proteína.',
     trajRmsfSelection: 'Átomos para RMSF', trajRmsfCa: 'Cα', trajRmsfBackbone: 'Backbone (N, CA, C)',
-    trajWindowStart: 'Início da janela RMSF/contatos (ns)', trajWindowEnd: 'Fim da janela RMSF/contatos (ns)', trajWindowAuto: 'Trajetória completa', trajWindowHint: 'A janela temporal definida aqui se aplica somente aos cálculos de RMSF e frequência de contatos. RMSD e Rg são calculados ao longo de toda a trajetória.',
+    trajWindowStart: 'Início da janela RMSF/contatos (ns)', trajWindowEnd: 'Fim da janela RMSF/contatos (ns)', trajWindowAuto: 'Trajetória completa', trajWindowHint: 'A janela temporal definida aqui se aplica somente ao RMSF e à frequência de contatos. RMSD, Rg e lDDT são calculados ao longo de toda a trajetória.',
     trajLengthUnit: 'Unidade de comprimento', trajUnitNm: 'nm (padrão GROMACS)', trajUnitA: 'Å (Angstrom)',
     trajSecMetrics: '4. Análises', trajMetricRmsd: 'RMSD (backbone e ligante)', trajMetricRg: 'Raio de giro (Rg)',
-    trajMetricRmsf: 'RMSF (por cadeia)', trajMetricContacts: 'Frequência de contatos',
+    trajMetricRmsf: 'RMSF (por cadeia)', trajMetricContacts: 'Frequência de contatos', trajMetricLddt: 'Mean lDDT (Cα por resíduo)', trajMetricRmsd2D: 'RMSD 2D (todos contra todos, backbone)',
+    trajRmsd2DMethod: 'RMSD 2D: cada frame selecionado pelo stride geral é alinhado uma única vez à mesma referência usada pelo RMSD convencional (estrutura ou primeiro frame processado). Depois, todos os pares são comparados nesse referencial comum, sem novo ajuste independente por par. São usados automaticamente os átomos Backbone (N, CA, C), com ponderação por massa como no RMSD Backbone do MolDynLab. A matriz é simétrica, com diagonal zero. O custo cresce aproximadamente com o quadrado do número de frames; aumente o stride para trajetórias grandes. Não é aplicada correção PBC adicional.',
+    trajRmsd2DProgress: (done, total) => `Calculando RMSD 2D: ${done}/${total} linhas da matriz.`,
+    trajRmsd2DTooLarge: 'O RMSD 2D excedeu o limite de segurança para o tamanho desta trajetória. Aumente o stride geral e processe novamente; as demais análises foram concluídas.',
+    trajRmsd2DTooFewFrames: 'O RMSD 2D requer pelo menos dois frames selecionados pelo stride geral.',
+    trajLddtReference: 'Referência para lDDT', trajLddtReferenceStructure: 'Estrutura (.pdb/.gro)', trajLddtReferenceFrame0: 'Primeiro frame processado da trajetória', trajLddtFullTrajectoryHint: 'O Mean Cα-lDDT é calculado ao longo de toda a trajetória, usando todos os frames considerados pelo stride geral. O heatmap pode ser selecionado em Análise & Dados e também está disponível no Estúdio de Figura para compor figuras com outras métricas.', trajLddtMethod: 'Cα-lDDT: adaptação baseada no lDDT clássico. Compara distâncias Cα–Cα entre resíduos diferentes que estão a menos de 15 Å na referência, usando tolerâncias de 0,5, 1, 2 e 4 Å. A média por resíduo é calculada ao longo de toda a trajetória. A lista de pares é definida uma única vez pela referência. A separação intra/inter-cadeia e por interface é uma decomposição adicional do MolDynLab. Não requer superposição global e não mede função diretamente. Não é aplicada correção PBC adicional; use moléculas inteiras e confira os identificadores de cadeia.',
+    trajLddtHeatmapTitle: 'lDDT por resíduo ao longo de toda a trajetória', trajLddtHeatmapMode: 'Pares considerados', trajLddtModeTotal: 'Total', trajLddtModeIntra: 'Intra-cadeia', trajLddtModeInter: 'Inter-cadeias (agregado)', trajLddtModePair: 'interface', trajLddtHeatmapChain: 'Cadeia', trajLddtChainAll: 'Todas', trajLddtPairAllParticipants: 'Ambas as cadeias', trajLddtChainPrefix: 'Cadeia', trajLddtHeatmapNote: 'O mapa percorre toda a duração da trajetória. Selecione Total, intra-cadeia, inter-cadeias ou uma interface específica (ex.: A–B) e filtre uma cadeia ou os participantes da interface. Cada coluna exibida representa um frame amostrado; a redução automática afeta somente a visualização, não a média.',
     trajContactMethod: 'Método de contato: cada resíduo é contado no máximo uma vez por frame quando qualquer par átomo proteína–átomo ligante está dentro do cutoff. Frequência = frames com contato / frames analisados. Não é aplicada correção de imagem mínima periódica adicional.',
     trajChainSplitHint: 'O RMSF é gerado separadamente para cada cadeia identificada. A numeração original dos resíduos é preservada; a numeração contínua entre cadeias não faz com que elas sejam combinadas.',
     trajGmxGuideTitle: 'Como gerar fit.xtc no GROMACS',
@@ -2036,7 +2577,7 @@ const I18N = {
     trajPreprocessText: 'A trajetória deve estar previamente processada no GROMACS (nojump, moléculas inteiras/centralizadas e fit rot+trans). O MolDynLab não executa essas etapas nem altera o XTC. Os ajustes matemáticos internos usados para calcular RMSD/RMSF fazem parte dessas métricas e não geram uma nova trajetória.',
     trajAtomOrderText: 'A estrutura .pdb/.gro precisa ter o mesmo número e a mesma ordem de átomos do XTC.',
     trajRun: 'Processar trajetória', trajCancel: 'Cancelar', trajProcessing: 'Processando no Web Worker...',
-    trajOutputTitle: 'Resultados gerados', trajOutputEmpty: 'Os resultados XVG aparecerão aqui após o processamento.',
+    trajNoFileSelected: 'Nenhum arquivo selecionado', trajOutputTitle: 'Resultados gerados', trajOutputEmpty: 'Os arquivos de resultado aparecerão aqui após o processamento.',
     trajOutputHint: 'Selecione um fit.xtc e uma estrutura compatível para iniciar.', trajDownloadZip: 'Baixar todos (.zip)',
     trajNotImported: 'Os resultados ainda não foram adicionados à área de análise.', trajContinue: 'Continuar para Análise & Dados',
     trajWorkflowTitle: 'Como funciona a integração', trajWorkflowOneTitle: 'Processamento local',
@@ -2051,11 +2592,11 @@ const I18N = {
     trajBadWindow: 'O fim da janela temporal precisa ser maior ou igual ao início.', trajNeedLigand: 'Informe o nome do resíduo do ligante para calcular contatos.',
     trajStartMessage: 'Lendo e decodificando o XTC em segundo plano...', trajCancelled: 'Processamento cancelado pelo usuário.',
     trajWorkerError: 'O processamento em segundo plano foi interrompido (Web Worker): ', trajFailed: 'Não foi possível processar a trajetória: ',
-    trajDone: (sec, n, frames, total) => `Concluído em ${sec} s: ${n} arquivo(s), ${frames} de ${total} frames analisados.`,
+    trajDone: (sec, n, frames, total, stride) => `Concluído em ${sec} s: ${n} arquivo(s); ${frames} de ${total} frames selecionados (stride=${stride}).`,
     trajImported: (n) => `${n} conjunto(s) de dados adicionados diretamente ao MolDynLab.`,
     trajReplaced: (n) => `${n} conjunto(s) anterior(es) da mesma réplica, gerados por XTC, foram substituídos.`,
     trajImportWarning: 'Alguns resultados não puderam ser integrados: ',
-    trajNoXvg: 'O processamento não gerou arquivos XVG para as métricas selecionadas.',
+    trajNoXvg: 'O processamento não gerou arquivos para as métricas selecionadas.',
     trajPreview: 'Prévia', trajDownload: 'Baixar', trajRefPdb: 'PDB de referência',
     trajOutputFiles: (n) => `${n} arquivo(s) gerado(s) localmente.`, trajNeedZip: 'A biblioteca ZIP não está disponível; baixe os arquivos individualmente.',
     trajOpenAnalysisHint: 'Os resultados já estão no projeto e disponíveis para gráficos, estatísticas e validação científica.',
@@ -2079,7 +2620,7 @@ const I18N = {
     optRmsdLigand: 'RMSD do ligante',
     optGyrate: 'Raio de Giro (Rg)',
     optRmsf: 'RMSF (Flutuação por Resíduo)',
-    optContacts: 'Frequência de Contatos',
+    optContacts: 'Frequência de Contatos', optLddtHeatmap: 'Heatmap Mean Cα-lDDT',
     lblYUnit: 'Unidade Y',
     optNm: 'nm (padrão)',
     optAng: 'Å (Angstrom)',
@@ -2130,7 +2671,7 @@ const I18N = {
     lblFontSize: 'Fonte (pt)',
     lblMeanWidth: 'Linha média (px)',
     lblRepWidth: 'Linha réplicas (px)',
-    lblDpi: 'DPI do PNG',
+    lblDpi: 'DPI do PNG', optDpiScreen: '150 DPI (Tela)', optDpiHigh: '600 DPI (Alta Res.)',
     lblWidthIn: 'Largura (pol.)',
     lblHeightIn: 'Altura (pol.)',
     btnExportPng: 'Baixar PNG',
@@ -2141,6 +2682,13 @@ const I18N = {
     optLayoutAuto: 'Composição automática (2–4 gráficos)',
     chkAutoPanelSize: 'Ajustar automaticamente a altura para a composição',
     lblSelectPanels: 'Métricas incluídas nos painéis (máximo 4):',
+    analysisLddtTitle: 'Heatmap Mean Cα-lDDT', analysisLddtNoData: 'Processe um XTC com Mean Cα-lDDT selecionado em Processar XTC para gerar este heatmap.',
+    optRmsd2DHeatmap: 'Heatmap RMSD 2D (Backbone)', analysisRmsd2DTitle: 'Heatmap RMSD 2D (Backbone)',
+    analysisRmsd2DNoData: 'Processe um XTC com RMSD 2D selecionado em Processar XTC para gerar esta matriz.',
+    analysisRmsd2DAvailable: (frames, atoms, stride, start, end, unit) => `RMSD 2D disponível: ${frames} frames · ${atoms} átomos Backbone (N, CA, C) · stride ${stride} · ${start}–${end} ns · RMSD (${unit}).`,
+    studioRmsd2DHeatmapMetric: 'Heatmap RMSD 2D', studioRmsd2DPanelTitle: 'RMSD 2D (Backbone)',
+    studioRmsd2DHeatmapHint: 'Processe um XTC com RMSD 2D selecionado na aba Processar XTC.',
+    studioLddtCompressionNote: 'Sequências de pelo menos 4 resíduos consecutivos que mantêm lDDT ≥90 em toda a trajetória são resumidas em uma linha. Qualquer resíduo com valor abaixo de 90 em algum frame analisado permanece exibido individualmente.', studioLddtHeatmapMetric: 'Heatmap Mean Cα-lDDT', studioLddtPairs: 'Pares considerados', studioLddtChain: 'Cadeia', studioLddtHeatmapHint: 'Processe um XTC com Mean Cα-lDDT selecionado na aba Processar XTC. O heatmap usa toda a trajetória.', studioLddtHeatmapAvailable: (frames, start, end) => `Mean Cα-lDDT disponível: ${frames} frames · ${start}–${end} ns.`, studioLddtPanelTitle: 'Mean Cα-lDDT', studioLddtAxisY: 'Resíduo',
     chkPanelLetters: 'Adicionar letras de painel (A, B, C...)',
     secDimensions: '2. Tamanho Real da Folha & DPI',
     lblJournalPreset: 'Estilo de Revista (Pre-set)',
@@ -2231,14 +2779,20 @@ const I18N = {
     trajSecIdentity: '2. System and replica', trajSystem: 'System', trajReplica: 'Replica',
     trajSystemPlaceholder: 'e.g., IGPD_1271', trajReplicaPlaceholder: '1, 2, 3...',
     trajSecParameters: '3. Selections and parameters', trajLigand: 'Ligand residue name',
-    trajLigandPlaceholder: 'e.g., LIG, IGP, IYP', trajCutoff: 'Contact distance (Å)', trajStride: 'Frame stride',
+    trajLigandPlaceholder: 'e.g., LIG, IGP, IYP', trajCutoff: 'Contact distance cutoff (Å)', trajStride: 'Frame stride',
     trajReference: 'RMSD reference', trajReferenceStructure: 'Structure (.pdb/.gro)', trajReferenceFrame0: 'Trajectory frame 0',
     trajLigandFit: 'Ligand RMSD reference frame', trajFitLigand: 'Fit on the ligand itself', trajFitBackbone: 'Fit on the protein backbone', trajLigandFitHint: 'Fit on the ligand itself: evaluates internal conformational changes. Fit on the protein backbone: evaluates ligand pose stability relative to the protein.',
     trajRmsfSelection: 'Atoms for RMSF', trajRmsfCa: 'Cα', trajRmsfBackbone: 'Backbone (N, CA, C)',
-    trajWindowStart: 'RMSF/contact window start (ns)', trajWindowEnd: 'RMSF/contact window end (ns)', trajWindowAuto: 'Full trajectory', trajWindowHint: 'The time window defined here applies only to RMSF and contact-frequency calculations. RMSD and Rg are calculated over the entire trajectory.',
+    trajWindowStart: 'RMSF/contact window start (ns)', trajWindowEnd: 'RMSF/contact window end (ns)', trajWindowAuto: 'Full trajectory', trajWindowHint: 'The time window defined here applies only to RMSF and contact frequency. RMSD, Rg and lDDT are calculated over the full trajectory.',
     trajLengthUnit: 'Length unit', trajUnitNm: 'nm (GROMACS default)', trajUnitA: 'Å (Angstrom)',
     trajSecMetrics: '4. Analyses', trajMetricRmsd: 'RMSD (backbone and ligand)', trajMetricRg: 'Radius of gyration (Rg)',
-    trajMetricRmsf: 'RMSF (by chain)', trajMetricContacts: 'Contact frequency',
+    trajMetricRmsf: 'RMSF (by chain)', trajMetricContacts: 'Contact frequency', trajMetricLddt: 'Mean lDDT (per-residue Cα)', trajMetricRmsd2D: 'RMSD 2D (all-against-all, backbone)',
+    trajRmsd2DMethod: 'RMSD 2D: each frame selected by the general stride is first aligned to the same reference used for conventional RMSD (structure or first processed frame). All frame pairs are then compared in that common coordinate frame, without an independent refit for each pair. Backbone atoms (N, CA, C) are selected automatically and mass-weighted, matching MolDynLab’s conventional Backbone RMSD. The matrix is symmetric with a zero diagonal. Computational cost grows approximately with the square of the frame count; increase the stride for large trajectories. No additional PBC correction is applied.',
+    trajRmsd2DProgress: (done, total) => `Calculating RMSD 2D: ${done}/${total} matrix rows.`,
+    trajRmsd2DTooLarge: 'RMSD 2D exceeded the safety limit for this trajectory size. Increase the general stride and process again; the other analyses were completed.',
+    trajRmsd2DTooFewFrames: 'RMSD 2D requires at least two frames selected by the general stride.',
+    trajLddtReference: 'lDDT reference', trajLddtReferenceStructure: 'Structure (.pdb/.gro)', trajLddtReferenceFrame0: 'First processed frame of trajectory', trajLddtFullTrajectoryHint: 'Mean Cα-lDDT is calculated across the full trajectory using all frames selected by the general trajectory stride. The heatmap can be selected under Analysis & Data and is also available in Figure Studio for multi-metric figures.', trajLddtMethod: 'Cα-lDDT: a Cα-based adaptation of classical lDDT. It compares Cα–Cα distances between distinct residues within 15 Å in the reference, using tolerances of 0.5, 1, 2 and 4 Å. Per-residue means are calculated across the full trajectory. The reference pair list is fixed once. Intra/inter-chain and interface-specific scores are an additional MolDynLab decomposition. No global superposition is required; this is not a direct function score. No additional PBC correction is applied; use whole molecules and verify chain identifiers.',
+    trajLddtHeatmapTitle: 'Per-residue lDDT across the full trajectory', trajLddtHeatmapMode: 'Pairs considered', trajLddtModeTotal: 'Total', trajLddtModeIntra: 'Intra-chain', trajLddtModeInter: 'Inter-chain (aggregate)', trajLddtModePair: 'interface', trajLddtHeatmapChain: 'Chain', trajLddtChainAll: 'All', trajLddtPairAllParticipants: 'Both chains', trajLddtChainPrefix: 'Chain', trajLddtHeatmapNote: 'The heatmap spans the full trajectory. Select total, intra-chain, inter-chain or a specific interface (e.g. A–B), then filter one chain or both interface participants. Each displayed column is a sampled frame; automatic downsampling affects visualization only, not the mean.',
     trajContactMethod: 'Contact method: each residue is counted at most once per frame when any protein-atom/ligand-atom pair is within the cutoff. Frequency = frames with contact / analyzed frames. No additional periodic minimum-image correction is applied.',
     trajChainSplitHint: 'RMSF is generated separately for each identified chain. Original residue numbering is preserved; continuous numbering across chains does not cause them to be combined.',
     trajGmxGuideTitle: 'How to generate fit.xtc with GROMACS',
@@ -2259,7 +2813,7 @@ const I18N = {
     trajPreprocessText: 'The trajectory must already be processed in GROMACS (nojump, whole/centered molecules, and rot+trans fit). MolDynLab does not perform these preprocessing steps or modify the XTC. The mathematical alignment used internally for RMSD/RMSF is part of those metrics and does not create a new trajectory.',
     trajAtomOrderText: 'The .pdb/.gro structure must have the same atom count and atom order as the XTC.',
     trajRun: 'Process trajectory', trajCancel: 'Cancel', trajProcessing: 'Processing in Web Worker...',
-    trajOutputTitle: 'Generated results', trajOutputEmpty: 'XVG results will appear here after processing.',
+    trajNoFileSelected: 'No file selected', trajOutputTitle: 'Generated results', trajOutputEmpty: 'Output files will appear here after processing.',
     trajOutputHint: 'Select a fit.xtc and a compatible structure to begin.', trajDownloadZip: 'Download all (.zip)',
     trajNotImported: 'Results have not yet been added to the analysis workspace.', trajContinue: 'Continue to Analysis & Data',
     trajWorkflowTitle: 'How the integration works', trajWorkflowOneTitle: 'Local processing',
@@ -2274,11 +2828,11 @@ const I18N = {
     trajBadWindow: 'The window end must be greater than or equal to its start.', trajNeedLigand: 'Enter the ligand residue name to calculate contacts.',
     trajStartMessage: 'Reading and decoding the XTC in the background...', trajCancelled: 'Processing cancelled by the user.',
     trajWorkerError: 'Background processing was interrupted (Web Worker): ', trajFailed: 'The trajectory could not be processed: ',
-    trajDone: (sec, n, frames, total) => `Completed in ${sec} s: ${n} file(s), ${frames} of ${total} frames analyzed.`,
+    trajDone: (sec, n, frames, total, stride) => `Completed in ${sec} s: ${n} file(s); ${frames} of ${total} frames selected (stride=${stride}).`,
     trajImported: (n) => `${n} dataset(s) added directly to MolDynLab.`,
     trajReplaced: (n) => `${n} previous XTC-generated dataset(s) from the same replica were replaced.`,
     trajImportWarning: 'Some results could not be integrated: ',
-    trajNoXvg: 'Processing did not generate XVG files for the selected metrics.',
+    trajNoXvg: 'Processing did not generate output files for the selected metrics.',
     trajPreview: 'Preview', trajDownload: 'Download', trajRefPdb: 'Reference PDB',
     trajOutputFiles: (n) => `${n} file(s) generated locally.`, trajNeedZip: 'The ZIP library is unavailable; download files individually.',
     trajOpenAnalysisHint: 'Results are already in the project and available for plots, statistics, and scientific validation.',
@@ -2302,7 +2856,7 @@ const I18N = {
     optRmsdLigand: 'RMSD (ligand)',
     optGyrate: 'Radius of Gyration (Rg)',
     optRmsf: 'RMSF (Per-Residue Fluctuation)',
-    optContacts: 'Contact Frequency',
+    optContacts: 'Contact Frequency', optLddtHeatmap: 'Mean Cα-lDDT heatmap',
     lblYUnit: 'Y Unit',
     optNm: 'nm (default)',
     optAng: 'Å (Angstrom)',
@@ -2353,7 +2907,7 @@ const I18N = {
     lblFontSize: 'Font (pt)',
     lblMeanWidth: 'Mean line (px)',
     lblRepWidth: 'Replica line (px)',
-    lblDpi: 'PNG DPI',
+    lblDpi: 'PNG DPI', optDpiScreen: '150 DPI (Screen)', optDpiHigh: '600 DPI (High Resolution)',
     lblWidthIn: 'Width (in)',
     lblHeightIn: 'Height (in)',
     btnExportPng: 'Download PNG',
@@ -2364,6 +2918,13 @@ const I18N = {
     optLayoutAuto: 'Automatic composition (2–4 plots)',
     chkAutoPanelSize: 'Automatically fit page height to the composition',
     lblSelectPanels: 'Metrics included in panels (maximum 4):',
+    analysisLddtTitle: 'Mean Cα-lDDT heatmap', analysisLddtNoData: 'Process an XTC with Mean Cα-lDDT enabled in Process XTC to generate this heatmap.',
+    optRmsd2DHeatmap: 'RMSD 2D heatmap (Backbone)', analysisRmsd2DTitle: 'RMSD 2D heatmap (Backbone)',
+    analysisRmsd2DNoData: 'Process an XTC with RMSD 2D enabled in Process XTC to generate this matrix.',
+    analysisRmsd2DAvailable: (frames, atoms, stride, start, end, unit) => `RMSD 2D available: ${frames} frames · ${atoms} Backbone atoms (N, CA, C) · stride ${stride} · ${start}–${end} ns · RMSD (${unit}).`,
+    studioRmsd2DHeatmapMetric: 'RMSD 2D heatmap', studioRmsd2DPanelTitle: 'RMSD 2D (Backbone)',
+    studioRmsd2DHeatmapHint: 'Process an XTC with RMSD 2D enabled in the Process XTC tab.',
+    studioLddtCompressionNote: 'Runs of at least 4 consecutive residues that maintain lDDT ≥90 throughout the analyzed trajectory are summarized in one row. Any residue with a value below 90 in an analyzed frame remains individually displayed.', studioLddtHeatmapMetric: 'Mean Cα-lDDT heatmap', studioLddtPairs: 'Pairs considered', studioLddtChain: 'Chain', studioLddtHeatmapHint: 'Process an XTC with Mean Cα-lDDT enabled in the Process XTC tab. The heatmap uses the full trajectory.', studioLddtHeatmapAvailable: (frames, start, end) => `Mean Cα-lDDT available: ${frames} frames · ${start}–${end} ns.`, studioLddtPanelTitle: 'Mean Cα-lDDT', studioLddtAxisY: 'Residue',
     chkPanelLetters: 'Add panel letters (A, B, C...)',
     secDimensions: '2. True Sheet Size & DPI',
     lblJournalPreset: 'Journal Style (Preset)',
@@ -2451,8 +3012,15 @@ let trajectorySelectedXtc = null;
 let trajectoryGeneratedFiles = [];
 let trajectoryResultsImported = false;
 let trajectoryWorker = null;
+let trajectoryLddtHeatmapData = null;
+let trajectoryRmsd2DHeatmapData = null;
 let trajectoryRunStartedAt = 0;
 let trajectoryRunToken = 0;
+let trajectoryStatusTranslation = null;
+
+function hasTrajectoryAnalysisResults() {
+  return trajectoryResultsImported || !!trajectoryLddtHeatmapData || !!trajectoryRmsd2DHeatmapData;
+}
 
 const state = {
   lang: 'pt',
@@ -2691,7 +3259,8 @@ const PlotMDModules = (() => {
 
       // Remove the metric and chain prefixes before interpreting a numeric suffix.
       // This preserves ligand/system IDs such as IGPD_1271 when no replica is specified.
-      let stem = base        .replace(/^rmsd[_-]?(?:ligand|ligante|backbone|protein|receptor)[_-]?/i, '')
+      let stem = base
+        .replace(/^rmsd[_-]?(?:ligand|ligante|backbone|protein|receptor)[_-]?/i, '')
         .replace(/^(rmsd|rmsf|gyrate|rg|frequencia_contatos|freq_contatos|contatos|contacts)[_-]?/i, '')
         .replace(/(?:^|[_-])(?:chain|cadeia|ch)[_-]?(?:pro|prot|protein|sub|subunit)?[_-]?[A-Za-z0-9](?=$|[_-])/ig, '_')
         .replace(/(?:^|[_-])(?:pro|prot|protein|sub|subunit)[_-]?[A-Za-z](?=$|[_-])/ig, '_')
@@ -3244,6 +3813,8 @@ function switchTopPage(page) {
     renderStudio();
   } else if (nextPage === 'analysis') {
     renderAll();
+    renderAnalysisLddtHeatmap();
+    renderAnalysisRmsd2DHeatmap();
     if (typeof Plotly !== 'undefined') PlotMDModules.Plotting.resize('plotContainer');
   }
 }
@@ -3266,8 +3837,43 @@ function setLanguage(lang) {
 
   syncHeaderHeight();
   updateChainDropdown();
+  updateStudioLddtControls();
+  updateRmsd2DControls();
+  renderDatasetManager();
+  const structureName = document.getElementById('trajectoryStructureName');
+  const xtcName = document.getElementById('trajectoryXtcName');
+  if (!trajectorySelectedStructure && structureName) structureName.textContent = t('trajNoFileSelected');
+  if (!trajectorySelectedXtc && xtcName) xtcName.textContent = t('trajNoFileSelected');
+  const runButton = document.getElementById('trajectoryRunBtn');
+  if (runButton) runButton.textContent = runButton.disabled ? t('trajProcessing') : t('trajRun');
+  const cancelButton = document.getElementById('trajectoryCancelBtn');
+  if (cancelButton) cancelButton.textContent = t('trajCancel');
+  if (runButton?.disabled && trajectoryStatusTranslation) {
+    const activeStatus = trajectoryStatusTranslation;
+    const translated = t(activeStatus.key);
+    const message = typeof translated === 'function'
+      ? translated(...activeStatus.args)
+      : translated;
+    setTrajectoryStatus(message, activeStatus.kind, activeStatus.key, activeStatus.args);
+  }
+  if (trajectoryGeneratedFiles.length) {
+    document.getElementById('trajectoryOutputSummary').textContent = t('trajOutputFiles')(trajectoryGeneratedFiles.length);
+    document.getElementById('trajectoryImportStatus').textContent = hasTrajectoryAnalysisResults() ? t('trajOpenAnalysisHint') : t('trajNotImported');
+  } else {
+    document.getElementById('trajectoryOutputSummary').textContent = t('trajOutputEmpty');
+    const resultList = document.getElementById('trajectoryResultList');
+    if (resultList) {
+      resultList.replaceChildren();
+      const empty = document.createElement('div');
+      empty.className = 'trajectory-empty';
+      empty.textContent = t('trajOutputHint');
+      resultList.appendChild(empty);
+    }
+  }
   renderFileList();
   renderAll();
+  renderAnalysisLddtHeatmap();
+  renderAnalysisRmsd2DHeatmap();
   if (state.topPage === 'studio') renderStudio();
   if (state.topPage === 'trajectory' && trajectoryGeneratedFiles.length) renderTrajectoryResults(trajectoryGeneratedFiles);
 }
@@ -3590,7 +4196,8 @@ function parseXvgContent(fileName, text, relPath, workerParsedGrace = null) {
     meta.warnings.push(tn(
       `Até ${maxSeries} séries Y foram preservadas nos conjuntos do arquivo; selecione a série desejada no cartão.`,
       `Up to ${maxSeries} Y series were preserved across this file's data sets; select the desired series in the file card.`
-    ));  }
+    ));
+  }
   if (invalidRows > 0) {
     meta.warnings.push(tn(
       `${invalidRows} linha(s) não numérica(s), incompleta(s) ou com número inconsistente de colunas foram ignoradas.`,
@@ -3705,8 +4312,17 @@ function autoSelectInitialType() {
 function onAnalysisChange(shouldRender = true) {
   const type = document.getElementById('analysisType').value;
   const yUnitEl = document.getElementById('yUnit');
+  const chainFilterEl = document.getElementById('chainFilter');
+  const isLddtHeatmap = type === 'lddt_heatmap';
+  const isRmsd2DHeatmap = type === 'rmsd2d_heatmap';
+  yUnitEl.disabled = isLddtHeatmap;
+  chainFilterEl.disabled = isLddtHeatmap || isRmsd2DHeatmap;
   if (type === 'contacts') yUnitEl.value = 'raw';
-  else if (yUnitEl.value === 'raw') yUnitEl.value = 'nm';
+  else if (yUnitEl.value === 'raw' && !isLddtHeatmap) yUnitEl.value = 'nm';
+  if ((isLddtHeatmap || isRmsd2DHeatmap) && state.viewMode === 'table') {
+    state.viewMode = 'main';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'main'));
+  }
   updateChainDropdown();
   if (shouldRender) renderAll();
 }
@@ -4489,7 +5105,8 @@ function validateReplicaGroups() {
       const upper = Math.min(...list.map(ds => ds.x[ds.x.length - 1]));
       aligned = Number.isFinite(lower) && Number.isFinite(upper) && upper >= lower;
       if (!aligned) issues.push(validationIssue('error', `${label}: ${t('validationReplicaOverlap')}`));
-      else {        const first = list[0].x;
+      else {
+        const first = list[0].x;
         const same = list.every(ds => ds.x.length === first.length && ds.x.every((value, index) => Math.abs(value - first[index]) <= 1e-6));
         if (!same) issues.push(validationIssue('info', `${label}: ${t('validationReplicaGrid')}`));
       }
@@ -4847,12 +5464,12 @@ const smoothArray = PlotMDModules.Core.smoothArray;
 const hexToRgba = PlotMDModules.Core.hexToRgba;
 
 function setViewMode(mode, btn) {
-  state.viewMode = ['main', 'dist', 'table'].includes(mode) ? mode : 'main';
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.view === state.viewMode);
-  });
-  document.getElementById('chartWrapper').style.display = state.viewMode === 'table' ? 'none' : 'flex';
-  document.getElementById('tableWrapper').style.display = state.viewMode === 'table' ? 'block' : 'none';
+  mode = ['main', 'dist', 'table'].includes(mode) ? mode : 'main';
+  state.viewMode = mode;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
+  document.getElementById('chartWrapper').style.display = mode === 'table' ? 'none' : 'flex';
+  document.getElementById('tableWrapper').style.display = mode === 'table' ? 'block' : 'none';
+  document.getElementById('refSelectorRow').style.display = 'none';
   renderAll();
 }
 
@@ -5145,18 +5762,34 @@ function aggregateBySystem(datasets) {
   return cached.groups;
 }
 
-function renderAll() {
-  if (!['main', 'dist', 'table'].includes(state.viewMode)) state.viewMode = 'main';
-  document.querySelectorAll('.tab-btn').forEach(button => {
-    button.classList.toggle('active', button.dataset.view === state.viewMode);
+function syncDiffRefDropdown(groups) {
+  const select = document.getElementById('diffRefSystem');
+  const prev = select.value;
+  select.replaceChildren();
+
+  groups.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g.id;
+    opt.textContent = g.displayLabel;
+    select.appendChild(opt);
   });
-  document.getElementById('chartWrapper').style.display = state.viewMode === 'table' ? 'none' : 'flex';
-  document.getElementById('tableWrapper').style.display = state.viewMode === 'table' ? 'block' : 'none';
+
+  if (groups.some(g => g.id === prev)) select.value = prev;
+  else if (groups.length > 0) select.value = groups[0].id;
+}
+
+function renderAll() {
   const type = document.getElementById('analysisType').value;
   syncContactTextExportButton();
-  const datasets = getDatasetsForType(type);
+  const isLddtHeatmap = type === 'lddt_heatmap';
+  const isRmsd2DHeatmap = type === 'rmsd2d_heatmap';
+  const isSpecialHeatmap = isLddtHeatmap || isRmsd2DHeatmap;
+  const chartWrapper = document.getElementById('chartWrapper');
+  const tableWrapper = document.getElementById('tableWrapper');
+  const datasets = isSpecialHeatmap ? [] : getDatasetsForType(type);
   const groups = aggregateBySystem(datasets);
 
+  syncDiffRefDropdown(groups);
   const gNotes = groups.flatMap(g => g.notes || []);
   const warningList = [...new Set([...state.lastAnalysisWarnings, ...gNotes])];
   if (warningList.length) {
@@ -5166,8 +5799,25 @@ function renderAll() {
     if (banner.dataset.statusSource === 'analysis') banner.style.display = 'none';
   }
   renderStats(groups);
-  if (state.viewMode === 'table') renderTable(groups);
-  else renderMainPlot(groups);
+  if (isSpecialHeatmap) {
+    chartWrapper.style.display = 'none';
+    tableWrapper.style.display = 'none';
+    renderAnalysisLddtHeatmap();
+    renderAnalysisRmsd2DHeatmap();
+    return;
+  }
+
+  if (state.viewMode === 'table') {
+    chartWrapper.style.display = 'none';
+    tableWrapper.style.display = 'block';
+    renderTable(groups);
+  } else {
+    chartWrapper.style.display = 'flex';
+    tableWrapper.style.display = 'none';
+    renderMainPlot(groups);
+  }
+  renderAnalysisLddtHeatmap();
+  renderAnalysisRmsd2DHeatmap();
 }
 
 function xLabelHeavy(type) {
@@ -5368,7 +6018,7 @@ function exportContactsTXT() {
   const percent = value => (value * 100).toFixed(1);
   const lines = [];
 
-  lines.push(tn('Frequência de contato — MolDynLab v2.0', 'Contact frequency — MolDynLab v2.0'));
+  lines.push(tn('Frequência de contato — MolDynLab v2.1', 'Contact frequency — MolDynLab v2.1'));
   lines.push('='.repeat(76));
   lines.push(`${tn('Cutoff aplicado', 'Applied cutoff')}: >= ${percent(cutoff)} %`);
   lines.push(`${tn('Resíduos/posições selecionados para o gráfico', 'Residues/positions selected for the plot')}: ${selection.keepKeys.length}`);
@@ -5377,7 +6027,8 @@ function exportContactsTXT() {
     'a position is included when at least one system/chain group reaches the cutoff; values from the other groups are also listed to reproduce the comparative bars in the plot.'
   )}`);
   lines.push(`${tn('Referência PDB', 'PDB reference')}: ${pbdName}`);
-  const usesPdbOrder = groups.some(group => group.pdbMappingMode === 'pdb-order');  if (usesPdbOrder) {
+  const usesPdbOrder = groups.some(group => group.pdbMappingMode === 'pdb-order');
+  if (usesPdbOrder) {
     lines.push(`${tn('Correspondência', 'Mapping')}: ${tn(
       'índice XVG = ordem dos resíduos proteicos no PDB de referência',
       'XVG index = order of protein residues in the reference PDB'
@@ -5445,13 +6096,12 @@ function exportContactsTXT() {
 
 function buildTracesForMetric(type, groups, options = {}) {
   const {
-    viewMode: requestedViewMode = 'main',
+    viewMode = 'main',
     showLegend = true,
     xaxis = 'x',
     yaxis = 'y',
     legendGroupPrefix = ''
   } = options;
-  const viewMode = requestedViewMode === 'dist' ? 'dist' : 'main';
 
   const smoothWin = Math.max(1, parseInt(document.getElementById('smoothWindow').value, 10) || 1);
   const showStd = document.getElementById('showStdBand').checked;
@@ -5461,6 +6111,53 @@ function buildTracesForMetric(type, groups, options = {}) {
   const repWidth = parseFloat(document.getElementById('repWidth').value) || 0.9;
   const traces = [];
   if (groups.length === 0) return traces;
+
+  if (viewMode === 'diff') {
+    if (groups.length < 2) return traces;
+    const refId = document.getElementById('diffRefSystem').value;
+    const base = groups.find(g => g.id === refId) || groups[0];
+    const baseStyle = state.systemStyles[base.system] || {label: base.system, color: '#2563eb'};
+    groups.forEach(target => {
+      if (target.id === base.id) return;
+      if (target.chain !== base.chain) return;
+      const targetStyle = state.systemStyles[target.system] || {label: target.system, color: '#dc2626'};
+      let x = [];
+      let baseValues = [];
+      let targetValues = [];
+      if (type === 'rmsf' || type === 'contacts') {
+        const targetMap = new Map(target.x.map((value, i) => [coordinateKey(value), target.mean[i]]));
+        const common = base.x.filter(value => targetMap.has(coordinateKey(value)));
+        x = common;
+        baseValues = common.map(value => base.mean[base.x.findIndex(v => coordinateKey(v) === coordinateKey(value))]);
+        targetValues = common.map(value => targetMap.get(coordinateKey(value)));
+      } else {
+        const lo = Math.max(base.x[0], target.x[0]);
+        const hi = Math.min(base.x[base.x.length - 1], target.x[target.x.length - 1]);
+        const baseGrid = base.x.filter(value => value >= lo - 1e-9 && value <= hi + 1e-9);
+        const targetGrid = target.x.filter(value => value >= lo - 1e-9 && value <= hi + 1e-9);
+        x = targetGrid.length > baseGrid.length ? targetGrid : baseGrid;
+        baseValues = x.map(value => interpLin(value, base.x, base.mean));
+        targetValues = x.map(value => interpLin(value, target.x, target.mean));
+      }
+      if (!x.length) return;
+      const diff = targetValues.map((value, i) => value - baseValues[i]);
+      const diffY = smoothArray(diff, smoothWin);
+      const xLabels = type === 'rmsf' || type === 'contacts' ? formatXAxisLabels(type, x, base.chain, base.pdbLabelByX) : x;
+      traces.push({
+        x: xLabels,
+        y: diffY,
+        xaxis,
+        yaxis,
+        type: type === 'contacts' ? 'bar' : 'scatter',
+        mode: 'lines',
+        showlegend: showLegend,
+        name: `Δ (${target.displayLabel} − ${base.displayLabel})`,
+        line: { color: targetStyle.color, width: meanWidth },
+        marker: { color: targetStyle.color }
+      });
+    });
+    return traces;
+  }
 
   if (viewMode === 'dist') {
     const t0 = parseFloat(document.getElementById('tStart').value) || 0;
@@ -5596,7 +6293,6 @@ function buildTracesForMetric(type, groups, options = {}) {
 function renderMainPlot(groups) {
   if (typeof Plotly === 'undefined') return;
 
-  const viewMode = state.viewMode === 'dist' ? 'dist' : 'main';
   const type = document.getElementById('analysisType').value;
   const yUnit = document.getElementById('yUnit').value;
   const fontSize = parseInt(document.getElementById('fontSize').value, 10) || 12;
@@ -5617,7 +6313,25 @@ function renderMainPlot(groups) {
     return;
   }
 
-  const traces = buildTracesForMetric(type, groups, { viewMode: viewMode, showLegend: true });
+  if (state.viewMode === 'diff' && groups.length < 2) {
+    renderPlotly('plotContainer', [], {
+      title: { text: t('plotNeedTwo'), font: { size: fontSize + 1 } },
+      paper_bgcolor: '#ffffff',
+      plot_bgcolor: '#ffffff'
+    }, { responsive: true });
+    return;
+  }
+
+  const traces = buildTracesForMetric(type, groups, { viewMode: state.viewMode, showLegend: true });
+  if (state.viewMode === 'diff' && traces.length === 0) {
+    showStatus(t('plotDiffNoOverlap'), true, 'analysis');
+    renderPlotly('plotContainer', [], {
+      title: { text: t('plotDiffNoOverlap'), font: { size: fontSize + 1 } },
+      paper_bgcolor: '#ffffff',
+      plot_bgcolor: '#ffffff'
+    }, { responsive: true });
+    return;
+  }
   const { xRange, yRange } = computeAxisRanges(
     type,
     groups,
@@ -5625,11 +6339,20 @@ function renderMainPlot(groups) {
     document.getElementById('xMax').value,
     document.getElementById('yMin').value,
     document.getElementById('yMax').value,
-    viewMode
+    state.viewMode
   );
 
   const showGrid = document.getElementById('showGrid').checked;
   const shapes = [];
+  if (state.viewMode === 'diff' && groups.length >= 2) {
+    shapes.push({
+      type: 'line',
+      xref: 'paper', x0: 0, x1: 1,
+      yref: 'y', y0: 0, y1: 0,
+      line: { color: '#64748b', width: 1.2, dash: 'dash' }
+    });
+  }
+
   const layout = {
     title: { text: title, font: { size: fontSize + 3, color: '#0f172a' } },
     font: { family: 'Inter, Arial, sans-serif', size: fontSize, color: '#1e293b' },
@@ -5640,9 +6363,9 @@ function renderMainPlot(groups) {
     shapes,
     margin: { l: 65, r: 25, t: 55, b: type === 'contacts' ? 85 : 70 },
     xaxis: {
-      title: xAxisTitle(viewMode === 'dist' ? yTitle : xTitle, viewMode !== 'dist' && xLabelHeavy(type)),
+      title: xAxisTitle(state.viewMode === 'dist' ? yTitle : xTitle, state.viewMode !== 'dist' && xLabelHeavy(type)),
       automargin: true,
-      tickangle: xTickAngle(type, viewMode),
+      tickangle: xTickAngle(type, state.viewMode),
       showgrid: showGrid,
       gridcolor: '#e2e8f0',
       linecolor: '#475569',
@@ -5652,7 +6375,7 @@ function renderMainPlot(groups) {
       range: xRange
     },
     yaxis: {
-      title: viewMode === 'dist' ? t('defDensityY') : yTitle,
+      title: state.viewMode === 'dist' ? t('defDensityY') : (state.viewMode === 'diff' ? `Δ ${yTitle}` : yTitle),
       showgrid: showGrid,
       gridcolor: '#e2e8f0',
       linecolor: '#475569',
@@ -5823,6 +6546,7 @@ function compactSideLegendLabels(traces, maxChars) {
 
 function renderStudio() {
   if (typeof Plotly === 'undefined') return;
+  updateStudioLddtControls();
 
   const layoutSelect = document.getElementById('studioLayout');
   const layoutMode = layoutSelect.value === 'single' ? 'single' : 'grid_auto';
@@ -5865,18 +6589,48 @@ function renderStudio() {
     sheet.style.height = `${pxH}px`;
     applyStudioZoom();
     document.getElementById('paperDimInfo').textContent =
-      `${wIn.toFixed(1)} × ${hIn.toFixed(1)} pol. (${Math.round(wIn * dpi)} × ${Math.round(hIn * dpi)} px @ ${dpi} DPI)`;
+      `${wIn.toFixed(1)} × ${hIn.toFixed(1)} ${tn('pol.', 'in.')} (${Math.round(wIn * dpi)} × ${Math.round(hIn * dpi)} px @ ${dpi} DPI)`;
   }
 
   sheet.style.width = `${pxW}px`;
   sheet.style.height = `${pxH}px`;
   applyStudioZoom();
   document.getElementById('paperDimInfo').textContent =
-    `${wIn.toFixed(1)} × ${hIn.toFixed(1)} pol. (${Math.round(wIn * dpi)} × ${Math.round(hIn * dpi)} px @ ${dpi} DPI)`;
+    `${wIn.toFixed(1)} × ${hIn.toFixed(1)} ${tn('pol.', 'in.')} (${Math.round(wIn * dpi)} × ${Math.round(hIn * dpi)} px @ ${dpi} DPI)`;
   document.getElementById('multiMetricSelector').style.display = layoutMode === 'single' ? 'none' : 'block';
 
   if (layoutMode === 'single') {
     const type = document.getElementById('analysisType').value;
+    if (type === 'rmsd2d_heatmap') {
+      const selection = getRmsd2DHeatmapSelection(yUnit);
+      const rawTitleInput = document.getElementById('plotTitle').value;
+      const title = rawTitleInput === ' ' ? '' : (rawTitleInput.trim() || t('studioRmsd2DPanelTitle'));
+      const xTitle = document.getElementById('xLabel').value.trim() || t('defTimeX');
+      const yTitle = document.getElementById('yLabel').value.trim() || t('defTimeX');
+      const axisRange = selection ? getRmsd2DTimeAxisRange(selection.data) : undefined;
+      const traces = selection ? [createRmsd2DHeatmapTrace(selection, 'x', 'y', null)] : [];
+      const layout = {
+        width: pxW, height: pxH, title: { text: title, font: { size: Math.min(fontSize + 2, 40), color: '#0f172a' } },
+        font: { family: 'Arial, Helvetica, sans-serif', size: Math.min(fontSize, pxW < 360 ? 9 : 13), color: '#0f172a' },
+        paper_bgcolor: '#ffffff', plot_bgcolor: '#ffffff', showlegend: false,
+        margin: { l: Math.max(62, fontSize * 4.2), r: 112, t: Math.max(62, fontSize * 4.8), b: 66 },
+        xaxis: {
+          title: { text: xTitle, font: { size: Math.min(fontSize, 13) }, standoff: 10 },
+          ...(axisRange ? { range: axisRange, autorange: false } : {}),
+          scaleanchor: 'y', scaleratio: 1, constrain: 'domain', automargin: true,
+          tickfont: { size: Math.min(fontSize * .9, 12) }, showgrid: false, gridcolor: '#e2e8f0',
+          linecolor: '#0f172a', linewidth: 1.2, mirror: true, zeroline: false, ticks: 'outside'
+        },
+        yaxis: {
+          title: { text: yTitle, font: { size: Math.min(fontSize, 13) }, standoff: 8 },
+          ...(axisRange ? { range: axisRange, autorange: false } : {}),
+          automargin: true, tickfont: { size: Math.min(fontSize * .9, 12) }, showgrid: false,
+          gridcolor: '#e2e8f0', linecolor: '#0f172a', linewidth: 1.2, mirror: true, zeroline: false, ticks: 'outside'
+        }
+      };
+      if (!selection) layout.annotations = [{ text: t('studioRmsd2DHeatmapHint'), xref: 'paper', yref: 'paper', x: .5, y: .5, showarrow: false, font: { size: 11, color: '#94a3b8' } }];
+      return renderPlotly('studioPlotContainer', traces, layout, { displayModeBar: false, responsive: false });
+    }
     const groups = aggregateBySystem(getDatasetsForType(type));
     const defaults = getDefaultLabels(type, yUnit);
     const rawTitleInput = document.getElementById('plotTitle').value;
@@ -5906,7 +6660,7 @@ function renderStudio() {
     const leftMargin = Math.max(58, fontSize * 4.2);
     const layout = {
       width: pxW, height: pxH,
-      title: { text: title, font: { size: Math.min(fontSize + 2, pxW < 360 ? 11 : 16), color: '#0f172a' } },
+      title: { text: title, font: { size: Math.min(fontSize + 2, 40), color: '#0f172a' } },
       font: { family: 'Arial, Helvetica, sans-serif', size: Math.min(fontSize, pxW < 360 ? 9 : 13), color: '#0f172a' },
       paper_bgcolor: '#ffffff', plot_bgcolor: '#ffffff',
       showlegend: legendCfg.showlegend, legend: legendCfg.legend,
@@ -5940,20 +6694,42 @@ function renderStudio() {
   const addLetters = document.getElementById('panelLetters').checked;
   const letters = state.panelLetterCase === 'lower' ? ['a', 'b', 'c', 'd'] : ['A', 'B', 'C', 'D'];
   const panelFont = Math.max(8.5, Math.min(fontSize, n >= 4 ? 9.5 : n === 3 ? 10 : 11));
+  const panelTitleFont = Math.min(fontSize + 2, 36);
   const tickFont = Math.max(7.5, panelFont - 1.3);
   const axisTitleFont = Math.max(8, panelFont - 0.4);
   const panelGapIn = Math.max(0.05, parseFloat(document.getElementById('panelGap').value) || 0.24);
   const gapX = Math.min(0.15, Math.max(0.09, panelGapIn * 4 / wIn));
   const gapY = Math.min(0.22, Math.max(0.12, panelGapIn * 5.0 / hIn));
   const domains = getOptimizedPanelDomains(n, gapX, gapY, stackVertical);
-  const panelData = metrics.slice(0, n).map(type => ({
-    type,
-    groups: aggregateBySystem(getDatasetsForType(type)),
-    defaults: getDefaultLabels(type, yUnit),
-    ranges: null
-  }));
+  const panelData = metrics.slice(0, n).map(type => {
+    if (type === 'rmsd2d_heatmap') {
+      return {
+        type, groups: [],
+        defaults: { title: t('studioRmsd2DPanelTitle'), x: t('defTimeX'), y: t('defTimeX') },
+        ranges: null, rmsd2d: getRmsd2DHeatmapSelection(yUnit)
+      };
+    }
+    if (type === 'lddt_heatmap') {
+      return {
+        type,
+        groups: [],
+        defaults: { title: t('studioLddtPanelTitle'), x: 'Time (ns)', y: t('studioLddtAxisY') },
+        ranges: null,
+        lddt: getStudioLddtHeatmapSelection()
+      };
+    }
+    return {
+      type,
+      groups: aggregateBySystem(getDatasetsForType(type)),
+      defaults: getDefaultLabels(type, yUnit),
+      ranges: null,
+      lddt: null
+    };
+  });
   panelData.forEach(panel => {
-    panel.ranges = computeAxisRanges(panel.type, panel.groups, '', '', '', '', 'main');
+    if (panel.type !== 'lddt_heatmap' && panel.type !== 'rmsd2d_heatmap') {
+      panel.ranges = computeAxisRanges(panel.type, panel.groups, '', '', '', '', 'main');
+    }
   });
 
   const legendSourceIndex = legPos === 'none' ? -1 : panelData.findIndex(panel => panel.groups.length > 0);
@@ -5993,7 +6769,7 @@ function renderStudio() {
     barmode: 'group', hovermode: 'closest',
     margin: {
       l: Math.max(stackVertical ? 58 : 68, panelFont * 5.1),
-      r: legPos === 'right' ? legendCfg.rightMargin : 24,
+      r: legPos === 'right' ? legendCfg.rightMargin : (panelData.some(panel => ['lddt_heatmap', 'rmsd2d_heatmap'].includes(panel.type)) ? 56 : 24),
       t: topMargin,
       b: bottomMargin
     },
@@ -6010,7 +6786,113 @@ function renderStudio() {
     const yaxisKey = `yaxis${axisNum}`;
     const xaxisRef = `x${axisNum}`;
     const yaxisRef = `y${axisNum}`;
-    const { xRange, yRange } = panel.ranges;
+    const { xRange, yRange } = panel.ranges || {};
+
+    if (type === 'rmsd2d_heatmap') {
+      const selection = panel.rmsd2d;
+      if (selection) {
+        allTraces.push(createRmsd2DHeatmapTrace(selection, xaxisRef, yaxisRef, domain));
+      } else {
+        annotations.push({
+          text: t('studioRmsd2DHeatmapHint'), xref: 'paper', yref: 'paper',
+          x: (domain.x[0] + domain.x[1]) / 2, y: (domain.y[0] + domain.y[1]) / 2,
+          showarrow: false, font: { size: tickFont, color: '#94a3b8' }, align: 'center'
+        });
+      }
+      const rmsd2dAxisRange = selection ? getRmsd2DTimeAxisRange(selection.data) : undefined;
+      layout[xaxisKey] = {
+        domain: domain.x, anchor: yaxisRef,
+        title: { text: defaults.x, font: { size: axisTitleFont }, standoff: 7 },
+        ...(rmsd2dAxisRange ? { range: rmsd2dAxisRange, autorange: false } : {}),
+        scaleanchor: yaxisRef, scaleratio: 1, constrain: 'domain',
+        automargin: true, tickfont: { size: tickFont }, showgrid: false,
+        linecolor: '#0f172a', linewidth: 1.1, showline: true, mirror: true, zeroline: false, ticks: 'outside'
+      };
+      layout[yaxisKey] = {
+        domain: domain.y, anchor: xaxisRef,
+        title: { text: defaults.y, font: { size: axisTitleFont }, standoff: 6 },
+        ...(rmsd2dAxisRange ? { range: rmsd2dAxisRange, autorange: false } : {}),
+        automargin: true, tickfont: { size: tickFont }, showgrid: false,
+        linecolor: '#0f172a', linewidth: 1.1, showline: true, mirror: true, zeroline: false, ticks: 'outside'
+      };
+      const titleText = defaults.title;
+      annotations.push({
+        text: addLetters ? `<b>${letters[idx] || idx + 1}.</b> ${titleText}` : titleText,
+        xref: 'paper', yref: 'paper', x: (domain.x[0] + domain.x[1]) / 2,
+        y: Math.min(1.045, domain.y[1] + (stackVertical ? 0.012 : 0.025)),
+        xanchor: 'center', yanchor: 'bottom', showarrow: false,
+        font: { size: panelTitleFont, color: '#0f172a' }, align: 'center'
+      });
+      return;
+    }
+
+    if (type === 'lddt_heatmap') {
+      const selection = panel.lddt;
+      if (selection && selection.labels.length) {
+        allTraces.push({
+          type: 'heatmap',
+          x: selection.data.times,
+          y: selection.labels,
+          z: selection.z,
+          xaxis: xaxisRef,
+          yaxis: yaxisRef,
+          zmin: 0,
+          zmax: 100,
+          colorscale: [[0, '#991b1b'], [0.35, '#dc8b36'], [0.65, '#e6d78a'], [1, '#0f766e']],
+          showscale: true,
+          colorbar: {
+            title: { text: 'Cα-lDDT', side: 'right', font: { size: 7 } },
+            thickness: 7,
+            len: Math.max(0.18, domain.y[1] - domain.y[0] - 0.04),
+            x: domain.x[1] + 0.012,
+            xanchor: 'left',
+            y: (domain.y[0] + domain.y[1]) / 2,
+            yanchor: 'middle',
+            tickfont: { size: 6 },
+            outlinewidth: 0
+          },
+          hovertemplate: '%{y}<br>Time: %{x:.3f} ns<br>Mean Cα-lDDT: %{z:.1f}<extra></extra>'
+        });
+      } else {
+        annotations.push({
+          text: tn('Processe uma trajetória com Mean Cα-lDDT para exibir o heatmap.', 'Process a trajectory with Mean Cα-lDDT to display the heatmap.'),
+          xref: 'paper', yref: 'paper',
+          x: (domain.x[0] + domain.x[1]) / 2,
+          y: (domain.y[0] + domain.y[1]) / 2,
+          showarrow: false,
+          font: { size: tickFont, color: '#94a3b8' },
+          align: 'center'
+        });
+      }
+
+      layout[xaxisKey] = {
+        domain: domain.x, anchor: yaxisRef,
+        title: { text: 'Time (ns)', font: { size: axisTitleFont }, standoff: 7 },
+        automargin: true, tickfont: { size: tickFont },
+        showgrid: false, linecolor: '#0f172a', linewidth: 1.1, showline: true,
+        mirror: true, zeroline: false, ticks: 'outside'
+      };
+      layout[yaxisKey] = {
+        domain: domain.y, anchor: xaxisRef,
+        title: { text: t('studioLddtAxisY'), font: { size: axisTitleFont }, standoff: 6 },
+        automargin: true, tickfont: { size: Math.max(6, tickFont - 1) },
+        showgrid: false, linecolor: '#0f172a', linewidth: 1.1, showline: true,
+        mirror: true, zeroline: false, ticks: 'outside'
+      };
+
+      const lddtPanelTitle = `${panel.defaults.title} · ${selection ? `${selection.modeLabel} / ${selection.chainLabel}` : ''}`;
+      annotations.push({
+        text: addLetters ? `<b>${letters[idx] || idx + 1}.</b> ${lddtPanelTitle}` : lddtPanelTitle,
+        xref: 'paper', yref: 'paper',
+        x: (domain.x[0] + domain.x[1]) / 2,
+        y: Math.min(1.045, domain.y[1] + (stackVertical ? 0.012 : 0.025)),
+        xanchor: 'center', yanchor: 'bottom',
+        showarrow: false,
+        font: { size: panelTitleFont, color: '#0f172a' },
+        align: 'center'
+      });
+      return;
+    }
 
     const traces = buildTracesForMetric(type, groups, {
       viewMode: 'main',
@@ -6063,7 +6945,7 @@ function renderStudio() {
       y: Math.min(1.045, domain.y[1] + (stackVertical ? 0.012 : 0.025)),
       xanchor: 'center', yanchor: 'bottom',
       showarrow: false,
-      font: { size: panelFont + 0.3, color: '#0f172a' },
+      font: { size: panelTitleFont, color: '#0f172a' },
       align: 'center'
     });
 
@@ -6204,7 +7086,8 @@ function calculateStatisticsSummary(groups, type, t0, tEnd) {
   const byResidue = type === 'rmsf' || type === 'contacts';
   const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
   const sd = values => {
-    if (values.length < 2) return NaN;    const avg = mean(values);
+    if (values.length < 2) return NaN;
+    const avg = mean(values);
     return Math.sqrt(values.reduce((sum, value) => sum + (value - avg) ** 2, 0) / (values.length - 1));
   };
   const summaries = [];
@@ -6564,7 +7447,7 @@ header{padding-bottom:12px;border-bottom:1px solid #cbd2da;margin-bottom:16px}h1
 @media print{.report{max-width:none;padding:0}.actions{display:none}.section{break-inside:avoid}.table-wrap{overflow:visible}.results-table{min-width:0;width:100%;font-size:9.5px}.results-table th,.results-table td{padding:5px 4px;overflow-wrap:anywhere}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body><main class="report">
 <div class="actions"><button onclick="window.print()">${tx('Imprimir / Salvar como PDF', 'Print / Save as PDF')}</button></div>
-<header><h1>${tx('Relatório de análise molecular', 'Molecular analysis report')}</h1><div class="muted">MolDynLab v2.0 · ${tx('Gerado em', 'Generated on')} ${reportEscape(generatedAt)}</div></header>
+<header><h1>${tx('Relatório de análise molecular', 'Molecular analysis report')}</h1><div class="muted">MolDynLab v2.1 · ${tx('Gerado em', 'Generated on')} ${reportEscape(generatedAt)}</div></header>
 <p class="summary-line"><strong>${tx('Sistemas', 'Systems')}:</strong> ${systemNames.map(reportEscape).join(', ') || '—'}<br>
 <strong>${tx('Métricas', 'Metrics')}:</strong> ${metricNames.map(reportEscape).join(', ') || '—'}<br>
 <strong>${tx('Datasets', 'Datasets')}:</strong> ${activeDatasets.length} · <strong>${tx('Réplicas', 'Replicas')}:</strong> ${replicaKeys.length}<br>
@@ -6577,7 +7460,7 @@ ${figureSection}
 ${contactNote}</section>
 ${validationSection}
 ${notesSection}
-<div class="footer">MolDynLab v2.0 · ${tx('Relatório gerado localmente no navegador.', 'Report generated locally in the browser.')}</div>
+<div class="footer">MolDynLab v2.1 · ${tx('Relatório gerado localmente no navegador.', 'Report generated locally in the browser.')}</div>
 </main></body></html>`;
 }
 
@@ -6775,7 +7658,7 @@ function restoreSessionControls(controls) {
     const textValue = String(value);
     if (textValue.length > 5000) return;
     // These selects are populated from imported datasets/PDB data after state restoration.
-    if (id === 'chainFilter') {
+    if (id === 'chainFilter' || id === 'diffRefSystem') {
       deferredSelects[id] = textValue;
       return;
     }
@@ -6797,7 +7680,7 @@ function restoreSessionControls(controls) {
 
 function restoreDeferredSessionSelects(deferredSelects) {
   if (!deferredSelects) return;
-  ['chainFilter'].forEach(id => {
+  ['chainFilter', 'diffRefSystem'].forEach(id => {
     const element = document.getElementById(id);
     const value = deferredSelects[id];
     if (!element || value === undefined) return;
@@ -6812,6 +7695,7 @@ function applyRestoredViewState() {
   });
   document.getElementById('chartWrapper').style.display = state.viewMode === 'table' ? 'none' : 'flex';
   document.getElementById('tableWrapper').style.display = state.viewMode === 'table' ? 'block' : 'none';
+  document.getElementById('refSelectorRow').style.display = 'none';
 }
 
 function applySessionProject(data) {
@@ -6838,7 +7722,6 @@ function applySessionProject(data) {
   state.systemStyles = styles;
   state.lang = project.lang === 'en' ? 'en' : 'pt';
   state.topPage = project.topPage === 'studio' ? 'studio' : 'analysis';
-  // Differential view was removed from the interface; legacy sessions open in the main view.
   state.viewMode = ['main', 'dist', 'table'].includes(project.viewMode) ? project.viewMode : 'main';
   state.panelLetterCase = project.panelLetterCase === 'lower' ? 'lower' : 'upper';
   state.importWarnings = [];
@@ -6849,7 +7732,7 @@ function applySessionProject(data) {
   document.getElementById('langSelect').value = state.lang;
   if (Array.isArray(data.studioMetrics)) {
     const savedMetrics = new Map(data.studioMetrics
-      .filter(item => item && ['rmsd', 'rmsd_ligand', 'rmsf', 'gyrate', 'contacts'].includes(item.value))
+      .filter(item => item && ['rmsd', 'rmsd_ligand', 'rmsf', 'gyrate', 'contacts', 'lddt_heatmap', 'rmsd2d_heatmap'].includes(item.value))
       .map(item => [item.value, !!item.checked]));
     let restoredPanelCount = 0;
     let extraPanelsTrimmed = false;
@@ -6963,13 +7846,12 @@ function clearAll() {
 
 function loadDemoData() {
   clearAll();
-  state.viewMode = 'main';
   const nFrames = 200;
   const times = Array.from({ length: nFrames }, (_, i) => (i * 1.0).toFixed(2));
 
-  ['System_1', 'System_2', 'System_3'].forEach((sys, sIdx) => {
+  ['APO', '1271', 'IGP'].forEach((sys, sIdx) => {
     for (let r = 1; r <= 3; r++) {
-      const base = [0.55, 0.34, 0.30][sIdx];
+      const base = sys === 'APO' ? 0.55 : (sys === '1271' ? 0.34 : 0.30);
       const lines = [
         `@ title "RMSD Backbone - ${sys}"`,
         `@ xaxis label "Time (ns)"`,
@@ -6992,11 +7874,11 @@ function loadDemoData() {
   }
   parsePDB(pdbLines.join('\n'), 'ref.pdb');
 
-  ['System_1', 'System_2', 'System_3'].forEach((sys, sIdx) => {
+  ['APO', '1271', 'IGP'].forEach((sys, sIdx) => {
     for (let r = 1; r <= 2; r++) {
       const lines = [`@ title "RMSF - ${sys}"`, `@ xaxis label "Residue"`, `@ yaxis label "RMSF (nm)"`];
       for (let res = 1; res <= 60; res++) {
-        const loopPeak = (res >= 22 && res <= 32) ? (sIdx === 0 ? 0.28 : 0.11) : 0.06;
+        const loopPeak = (res >= 22 && res <= 32) ? (sys === 'APO' ? 0.28 : 0.11) : 0.06;
         const val = loopPeak + Math.abs(Math.sin(res * 0.3 + r)) * 0.04 + Math.random() * 0.015;
         lines.push(`${res} ${val.toFixed(4)}`);
       }
@@ -7008,7 +7890,8 @@ function loadDemoData() {
   updateChainDropdown();
   renderFileList();
   renderLegendControls();
-  switchTopPage('analysis');
+  renderAll();
+  if (state.topPage === 'studio') renderStudio();
 }
 
 
@@ -7018,21 +7901,30 @@ function loadDemoData() {
    structural calculations. It receives an already prepared fit.xtc; this
    module does not run PBC/nojump/center/fit transformations.
    ======================================================================= */
-function setTrajectoryStatus(message, kind = 'info') {
+function setTrajectoryStatus(message, kind = 'info', translationKey = null, translationArgs = []) {
   const box = document.getElementById('trajectoryStatus');
   if (!box) return;
+  trajectoryStatusTranslation = translationKey
+    ? { key: translationKey, args: Array.isArray(translationArgs) ? translationArgs.slice() : [], kind }
+    : null;
   box.style.display = message ? 'block' : 'none';
   box.className = 'trajectory-status' + (kind === 'warn' ? ' warn' : (kind === 'error' ? ' error' : ''));
   box.textContent = message || '';
 }
 
-function setTrajectoryProgress(percent, frameIndex, analyzedFrames, visible = true) {
+function setTrajectoryProgress(percent, frameIndex, analyzedFrames, visible = true, stride = 1, totalFrames = null) {
   const wrap = document.getElementById('trajectoryProgressWrap');
   wrap.style.display = visible ? 'flex' : 'none';
   const safePercent = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) : 0;
+  const safeStride = Number.isInteger(Number(stride)) && Number(stride) > 0 ? Number(stride) : 1;
+  const currentFrame = Math.max(0, Number(frameIndex) || 0);
+  const selected = Math.max(0, Number(analyzedFrames) || 0);
   document.getElementById('trajectoryProgressFill').style.width = `${safePercent.toFixed(1)}%`;
   document.getElementById('trajectoryProgressLabel').textContent = `${safePercent.toFixed(1)}%`;
-  document.getElementById('trajectoryProgressFrames').textContent = `${tn('Frame', 'Frame')} ${frameIndex || 0} · ${analyzedFrames || 0} ${tn('analisados', 'analyzed')}`;
+  const frameLabel = Number.isFinite(totalFrames) && totalFrames > 0
+    ? `${tn('Frames lidos', 'Frames read')} ${Math.min(currentFrame, totalFrames)}/${totalFrames} · ${selected}/${Math.ceil(totalFrames / safeStride)} ${tn('selecionados', 'selected')} (stride ${safeStride})`
+    : `${tn('Leitura até o frame', 'Read through frame')} ${currentFrame + 1} · ${selected} ${tn('selecionados', 'selected')} (stride ${safeStride})`;
+  document.getElementById('trajectoryProgressFrames').textContent = frameLabel;
 }
 
 function onTrajectoryFilesSelected(fileList) {
@@ -7060,6 +7952,7 @@ function onTrajectoryFilesSelected(fileList) {
   // remove datasets already imported into the analysis workspace.
   trajectoryGeneratedFiles = [];
   trajectoryResultsImported = false;
+  renderRmsd2DHeatmap(null);
   renderTrajectoryResults([]);
   document.getElementById('trajectoryOutputSummary').textContent = t('trajOutputEmpty');
   document.getElementById('trajectoryImportStatus').textContent = t('trajNotImported');
@@ -7104,7 +7997,8 @@ function resetTrajectoryRunUI() {
   trajectoryWorker = null;
 }
 
-function cancelTrajectoryAnalysis() {  const wasRunning = !!trajectoryWorker || document.getElementById('trajectoryRunBtn')?.disabled;
+function cancelTrajectoryAnalysis() {
+  const wasRunning = !!trajectoryWorker || document.getElementById('trajectoryRunBtn')?.disabled;
   trajectoryRunToken++;
   if (trajectoryWorker) trajectoryWorker.terminate();
   trajectoryWorker = null;
@@ -7126,7 +8020,7 @@ function runTrajectoryAnalysis() {
   }
 
   const metrics = [];
-  [['trajectoryChkRmsd', 'rmsd'], ['trajectoryChkRg', 'rg'], ['trajectoryChkRmsf', 'rmsf'], ['trajectoryChkContacts', 'contacts']]
+  [['trajectoryChkRmsd', 'rmsd'], ['trajectoryChkRg', 'rg'], ['trajectoryChkRmsf', 'rmsf'], ['trajectoryChkContacts', 'contacts'], ['trajectoryChkLddt', 'lddt'], ['trajectoryChkRmsd2D', 'rmsd2d']]
     .forEach(([id, key]) => { if (document.getElementById(id).checked) metrics.push(key); });
   if (!metrics.length) { setTrajectoryStatus(t('trajNoMetrics'), 'warn'); return; }
 
@@ -7161,6 +8055,8 @@ function runTrajectoryAnalysis() {
     ref: document.getElementById('trajectoryRefMode').value,
     ligFit: document.getElementById('trajectoryLigandFit').value,
     rmsfSel: document.getElementById('trajectoryRmsfSelection').value,
+    lddtRef: document.getElementById('trajectoryLddtReference').value,
+    lang: state.lang,
     winB,
     winE
   };
@@ -7168,6 +8064,7 @@ function runTrajectoryAnalysis() {
   const runToken = ++trajectoryRunToken;
   trajectoryGeneratedFiles = [];
   trajectoryResultsImported = false;
+  renderRmsd2DHeatmap(null);
   renderTrajectoryResults([]);
   document.getElementById('trajectoryOutputSummary').textContent = t('trajOutputEmpty');
   document.getElementById('trajectoryImportStatus').textContent = t('trajNotImported');
@@ -7178,7 +8075,7 @@ function runTrajectoryAnalysis() {
   document.getElementById('trajectoryContinueBtn').disabled = true;
   trajectoryRunStartedAt = performance.now();
   setTrajectoryProgress(0, 0, 0, true);
-  setTrajectoryStatus(t('trajStartMessage'));
+  setTrajectoryStatus(t('trajStartMessage'), 'info', 'trajStartMessage');
 
   (async () => {
     try {
@@ -7195,32 +8092,38 @@ function runTrajectoryAnalysis() {
         if (runToken !== trajectoryRunToken) return;
         const msg = event.data || {};
         if (msg.type === 'progress') {
-          setTrajectoryProgress(msg.pct, msg.idx, msg.nF, true);
+          setTrajectoryProgress(msg.pct, msg.idx, msg.nF, true, msg.stride || options.stride);
+          return;
+        }
+        if (msg.type === 'rmsd2d-progress') {
+          setTrajectoryStatus(t('trajRmsd2DProgress')(msg.done, msg.total), 'info', 'trajRmsd2DProgress', [msg.done, msg.total]);
           return;
         }
         if (msg.type === 'done') {
           const result = msg.result || { files: [], warnings: [], nFrames: 0, total: 0 };
           trajectoryGeneratedFiles = Array.isArray(result.files) ? result.files : [];
           renderTrajectoryResults(trajectoryGeneratedFiles);
+          renderLddtHeatmap(result.lddtHeatmap || null);
+          renderRmsd2DHeatmap(result.rmsd2dHeatmap || null);
           const integration = addTrajectoryResultsToPlotMD(trajectoryGeneratedFiles, options, trajectorySelectedStructure, structureText, {
             framesAnalyzed: Number.isFinite(result.nFrames) ? result.nFrames : null,
             framesAvailable: Number.isFinite(result.total) ? result.total : null
           });
           trajectoryResultsImported = integration.imported > 0;
-          setTrajectoryProgress(100, result.total, result.nFrames, true);
+          setTrajectoryProgress(100, result.total, result.nFrames, true, options.stride, result.total);
           const elapsed = ((performance.now() - trajectoryRunStartedAt) / 1000).toFixed(1);
           const warningText = (result.warnings || []).join(' ; ');
-          let message = t('trajDone')(elapsed, trajectoryGeneratedFiles.length, result.nFrames, result.total);
+          let message = t('trajDone')(elapsed, trajectoryGeneratedFiles.length, result.nFrames, result.total, options.stride);
           if (integration.imported) message += ' ' + t('trajImported')(integration.imported);
           if (integration.replaced) message += ' ' + t('trajReplaced')(integration.replaced);
           if (warningText) message += ' ' + tn('Avisos do processamento: ', 'Processing warnings: ') + warningText;
           if (integration.warnings.length) message += ' ' + t('trajImportWarning') + integration.warnings.join(' ; ');
           setTrajectoryStatus(message, (warningText || integration.warnings.length) ? 'warn' : 'info');
           document.getElementById('trajectoryOutputSummary').textContent = t('trajOutputFiles')(trajectoryGeneratedFiles.length);
-          document.getElementById('trajectoryImportStatus').textContent = integration.imported
+          document.getElementById('trajectoryImportStatus').textContent = hasTrajectoryAnalysisResults()
             ? t('trajOpenAnalysisHint')
             : t('trajNotImported');
-          document.getElementById('trajectoryContinueBtn').disabled = !trajectoryResultsImported;
+          document.getElementById('trajectoryContinueBtn').disabled = !hasTrajectoryAnalysisResults();
           if (trajectoryWorker) trajectoryWorker.terminate();
           resetTrajectoryRunUI();
           return;
@@ -7376,14 +8279,377 @@ function addTrajectoryResultsToPlotMD(files, options, structureFile, structureTe
   return { imported: importedDatasets.length, replaced, warnings };
 }
 
+function updateStudioLddtControls() {
+  const checkbox = document.querySelector('.studio-metric-cb[value="lddt_heatmap"]');
+  const label = document.getElementById('studioLddtMetricLabel');
+  const wrapper = document.getElementById('studioLddtHeatmapControls');
+  const modeSelect = document.getElementById('studioLddtHeatmapMode');
+  const chainSelect = document.getElementById('studioLddtHeatmapChain');
+  const status = document.getElementById('studioLddtHeatmapStatus');
+  if (!checkbox || !wrapper || !modeSelect || !chainSelect) return;
+
+  const hasData = !!(trajectoryLddtHeatmapData && Array.isArray(trajectoryLddtHeatmapData.times)
+    && trajectoryLddtHeatmapData.times.length && Array.isArray(trajectoryLddtHeatmapData.labels)
+    && trajectoryLddtHeatmapData.labels.length);
+  checkbox.disabled = !hasData;
+  if (!hasData) checkbox.checked = false;
+  label?.classList.toggle('studio-lddt-unavailable', !hasData);
+  wrapper.style.display = checkbox.checked ? 'flex' : 'none';
+
+  if (!hasData) {
+    if (status) status.textContent = t('studioLddtHeatmapHint');
+    return;
+  }
+
+  const data = trajectoryLddtHeatmapData;
+  const currentMode = modeSelect.value || 'all';
+  const baseOptions = [
+    ['all', t('trajLddtModeTotal')],
+    ['intra', t('trajLddtModeIntra')],
+    ['inter', t('trajLddtModeInter')]
+  ];
+  const interfaceOptions = Object.keys(data.interfaceLabels || {}).sort()
+    .map(key => [key, `${data.interfaceLabels[key]} (${t('trajLddtModePair')})`]);
+  const wanted = [...baseOptions, ...interfaceOptions];
+  const modeSignature = wanted.map(item => item.join('|')).join(';');
+  if (modeSelect.dataset.optionSignature !== modeSignature) {
+    modeSelect.replaceChildren();
+    wanted.forEach(([value, text]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      modeSelect.appendChild(option);
+    });
+    modeSelect.dataset.optionSignature = modeSignature;
+    modeSelect.value = wanted.some(item => item[0] === currentMode) ? currentMode : 'all';
+  }
+
+  const mode = modeSelect.value || 'all';
+  const pairParticipants = mode.startsWith('pair_') ? mode.slice(5).split('_') : null;
+  const allChains = data.chains || [...new Set(data.chainByResidue || [])];
+  const relevantChains = pairParticipants ? allChains.filter(chain => pairParticipants.includes(chain)) : allChains;
+  const currentChain = chainSelect.value || 'all';
+  const allLabel = pairParticipants ? t('trajLddtPairAllParticipants') : t('trajLddtChainAll');
+  const chainOptions = [['all', allLabel], ...relevantChains.map(chain => [chain, `${t('trajLddtChainPrefix')} ${chain}`])];
+  const chainSignature = chainOptions.map(item => item.join('|')).join(';');
+  if (chainSelect.dataset.optionSignature !== chainSignature) {
+    chainSelect.replaceChildren();
+    chainOptions.forEach(([value, text]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      chainSelect.appendChild(option);
+    });
+    chainSelect.dataset.optionSignature = chainSignature;
+    chainSelect.value = chainOptions.some(item => item[0] === currentChain) ? currentChain : 'all';
+  }
+
+  const start = Number.isFinite(data.timeRangeNs?.start) ? data.timeRangeNs.start.toFixed(2) : '—';
+  const end = Number.isFinite(data.timeRangeNs?.end) ? data.timeRangeNs.end.toFixed(2) : '—';
+  if (status) status.textContent = t('studioLddtHeatmapAvailable')(data.framesAnalyzed || data.times.length, start, end) + ' ' + t('studioLddtCompressionNote');
+}
+
+function onStudioLddtModeChange() {
+  updateStudioLddtControls();
+  renderStudio();
+}
+
+function compressHighLddtRows(labels, z, rowChains, minimumScores, threshold = 90, minRunLength = 4) {
+  const outputLabels = [];
+  const outputZ = [];
+  let compressedRuns = 0;
+  let compressedResidues = 0;
+  const getResidueNumber = label => {
+    const match = /^([^:]+):(-?\d+)([A-Za-z]?)\s/.exec(String(label));
+    return match && !match[3] ? { chain: match[1], number: Number(match[2]) } : null;
+  };
+  const isUniformlyHigh = row => Array.isArray(row) && row.length > 0
+    && row.every(value => Number.isFinite(Number(value)) && Number(value) >= threshold);
+  const appendSingle = index => { outputLabels.push(labels[index]); outputZ.push(z[index]); };
+  let index = 0;
+  while (index < labels.length) {
+    const firstInfo = getResidueNumber(labels[index]);
+    const chainMatches = !rowChains[index] || !firstInfo || rowChains[index] === firstInfo.chain;
+    const fullTrajectoryHigh = !minimumScores || (Number.isFinite(Number(minimumScores[index])) && Number(minimumScores[index]) >= threshold);
+    if (!firstInfo || !chainMatches || !fullTrajectoryHigh || !isUniformlyHigh(z[index])) {
+      appendSingle(index++);
+      continue;
+    }
+    let end = index + 1;
+    let previousNumber = firstInfo.number;
+    while (end < labels.length) {
+      const info = getResidueNumber(labels[end]);
+      const chainMatchesNext = !rowChains[end] || !info || rowChains[end] === info.chain;
+      const fullTrajectoryHighNext = !minimumScores || (Number.isFinite(Number(minimumScores[end])) && Number(minimumScores[end]) >= threshold);
+      if (!info || !chainMatchesNext || info.chain !== firstInfo.chain || info.number !== previousNumber + 1 || !fullTrajectoryHighNext || !isUniformlyHigh(z[end])) break;
+      previousNumber = info.number;
+      end++;
+    }
+    const runLength = end - index;
+    if (runLength >= minRunLength) {
+      const firstResidue = firstInfo.number;
+      const lastInfo = getResidueNumber(labels[end - 1]);
+      outputLabels.push(`${firstInfo.chain}:${firstResidue}–${firstInfo.chain}:${lastInfo.number} (${runLength} ${tn('resíduos altos', 'high-score residues')})`);
+      const nFrames = z[index].length;
+      const meanRow = new Array(nFrames);
+      for (let frame = 0; frame < nFrames; frame++) {
+        let sum = 0;
+        for (let row = index; row < end; row++) sum += Number(z[row][frame]);
+        meanRow[frame] = sum / runLength;
+      }
+      outputZ.push(meanRow);
+      compressedRuns++;
+      compressedResidues += runLength;
+    } else {
+      for (let row = index; row < end; row++) appendSingle(row);
+    }
+    index = end;
+  }
+  return { labels: outputLabels, z: outputZ, compressedRuns, compressedResidues, threshold, minRunLength };
+}
+
+function buildLddtHeatmapSelection(data, mode, selectedChain) {
+  if (!data) return null;
+  const pairChains = mode.startsWith('pair_') ? mode.slice(5).split('_') : null;
+  const frames = data[mode] || data.all;
+  if (!Array.isArray(frames) || !frames.length) return null;
+  const rowIndices = data.labels.map((_, index) => {
+    const chain = data.chainByResidue?.[index];
+    const participant = !pairChains || pairChains.includes(chain);
+    return participant && (selectedChain === 'all' || chain === selectedChain) ? index : -1;
+  }).filter(index => index >= 0);
+  const labels = rowIndices.map(index => data.labels[index]);
+  const rowChains = rowIndices.map(index => data.chainByResidue?.[index] || '');
+  const z = rowIndices.map(index => frames.map(frame => {
+    const value = Number(frame[index]);
+    return Number.isFinite(value) ? value : null;
+  }));
+  const fullTrajectoryMinimums = data.minimum?.[mode] || data.minimum?.all;
+  const minimumScores = fullTrajectoryMinimums ? rowIndices.map(index => Number(fullTrajectoryMinimums[index])) : null;
+  const compressed = compressHighLddtRows(labels, z, rowChains, minimumScores);
+  const modeLabel = mode.startsWith('pair_')
+    ? (data.interfaceLabels?.[mode] || mode)
+    : (mode === 'intra' ? t('trajLddtModeIntra') : (mode === 'inter' ? t('trajLddtModeInter') : t('trajLddtModeTotal')));
+  const chainLabel = selectedChain === 'all' ? t('trajLddtChainAll') : `${t('trajLddtChainPrefix')} ${selectedChain}`;
+  return { data, mode, selectedChain, rowIndices, ...compressed, modeLabel, chainLabel };
+}
+
+function getStudioLddtHeatmapSelection() {
+  const data = trajectoryLddtHeatmapData;
+  if (!data) return null;
+  const mode = document.getElementById('studioLddtHeatmapMode')?.value || 'all';
+  const selectedChain = document.getElementById('studioLddtHeatmapChain')?.value || 'all';
+  return buildLddtHeatmapSelection(data, mode, selectedChain);
+}
+
+function renderAnalysisLddtHeatmap() {
+  const card = document.getElementById('analysisLddtCard');
+  const plot = document.getElementById('analysisLddtHeatmap');
+  const modeSelect = document.getElementById('analysisLddtMode');
+  const chainSelect = document.getElementById('analysisLddtChain');
+  const status = document.getElementById('analysisLddtStatus');
+  const data = trajectoryLddtHeatmapData;
+  if (!card || !plot || !modeSelect || !chainSelect) return;
+
+  const selected = document.getElementById('analysisType')?.value === 'lddt_heatmap';
+  card.style.display = selected ? 'block' : 'none';
+  if (!selected) {
+    if (window.Plotly) Plotly.purge(plot);
+    return;
+  }
+
+  const hasData = !!(data && data.times?.length && data.labels?.length);
+  if (!hasData) {
+    if (status) status.textContent = t('analysisLddtNoData');
+    if (window.Plotly) Plotly.purge(plot);
+    return;
+  }
+
+  const currentMode = modeSelect.value || 'all';
+  const opts = [['all',t('trajLddtModeTotal')],['intra',t('trajLddtModeIntra')],['inter',t('trajLddtModeInter')],...Object.keys(data.interfaceLabels||{}).sort().map(k=>[k,`${data.interfaceLabels[k]} (${t('trajLddtModePair')})`])];
+  const sig = opts.map(x=>x.join('|')).join(';');
+  if (modeSelect.dataset.sig !== sig) {
+    modeSelect.replaceChildren();
+    opts.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;modeSelect.appendChild(o);});
+    modeSelect.dataset.sig=sig;
+    modeSelect.value=opts.some(x=>x[0]===currentMode)?currentMode:'all';
+  }
+  const mode=modeSelect.value||'all';
+  const pair=mode.startsWith('pair_')?mode.slice(5).split('_'):null;
+  const chains=pair?(data.chains||[]).filter(c=>pair.includes(c)):(data.chains||[]);
+  const chainNow=chainSelect.value||'all';
+  const chainOpts=[['all',pair?t('trajLddtPairAllParticipants'):t('trajLddtChainAll')],...chains.map(c=>[c,`${t('trajLddtChainPrefix')} ${c}`])];
+  const csig=chainOpts.map(x=>x.join('|')).join(';');
+  if(chainSelect.dataset.sig!==csig){
+    chainSelect.replaceChildren();
+    chainOpts.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;chainSelect.appendChild(o);});
+    chainSelect.dataset.sig=csig;
+    chainSelect.value=chainOpts.some(x=>x[0]===chainNow)?chainNow:'all';
+  }
+
+  const selection = buildLddtHeatmapSelection(data, mode, chainSelect.value || 'all');
+  const start=Number.isFinite(data.timeRangeNs?.start)?data.timeRangeNs.start.toFixed(2):'—';
+  const finish=Number.isFinite(data.timeRangeNs?.end)?data.timeRangeNs.end.toFixed(2):'—';
+  const available=t('studioLddtHeatmapAvailable')(data.framesAnalyzed||data.times.length,start,finish);
+  const compression=selection.compressedRuns
+    ? ` ${t('studioLddtCompressionNote')} (${selection.compressedRuns} ${tn('sequências resumidas', 'runs summarized')}; ${selection.compressedResidues} ${tn('resíduos agrupados', 'residues grouped')}).`
+    : ` ${t('studioLddtCompressionNote')}`;
+  if (status) status.textContent = available + compression;
+
+  const trace={type:'heatmap',x:data.times,y:selection.labels,z:selection.z,zmin:0,zmax:100,
+    colorscale:[[0,'#991b1b'],[.35,'#dc8b36'],[.65,'#e6d78a'],[1,'#0f766e']],showscale:true,
+    colorbar:{title:{text:'Cα-lDDT',side:'right'},thickness:12,len:.88,x:1.03,xanchor:'left',y:.5,yanchor:'middle',outlinewidth:0},
+    hovertemplate:'%{y}<br>Time: %{x:.3f} ns<br>Mean Cα-lDDT: %{z:.1f}<extra></extra>'};
+  Plotly.react(plot,[trace],{margin:{l:75,r:110,t:18,b:55},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#cbd5e1',size:10},
+    xaxis:{title:'Time (ns)',automargin:true,gridcolor:'#334155'},yaxis:{title:t('studioLddtAxisY'),automargin:true,autorange:'reversed',tickfont:{size:8},gridcolor:'#334155'},
+    height:Math.max(360,Math.min(900,selection.labels.length*5.2)),autosize:true}, {responsive:true,displaylogo:false});
+}
+
+function renderLddtHeatmap(data) {
+  // Keep the trajectory-resolved lDDT matrix in memory for Figure Studio.
+  // The trajectory workspace itself only exposes the CSV/PDB and PyMOL command.
+  trajectoryLddtHeatmapData = data && Array.isArray(data.times) && data.times.length ? data : null;
+  updateStudioLddtControls();
+  renderAnalysisLddtHeatmap();
+  if (state.topPage === 'studio') renderStudio();
+}
+
+function updateRmsd2DControls() {
+  const data = trajectoryRmsd2DHeatmapData;
+  const hasData = !!(data && Array.isArray(data.times) && data.times.length >= 2
+    && data.matrix && data.size === data.times.length && data.matrix.length === data.size * data.size);
+  const analysisOption = document.querySelector('#analysisType option[value="rmsd2d_heatmap"]');
+  if (analysisOption) analysisOption.disabled = !hasData;
+  const checkbox = document.querySelector('.studio-metric-cb[value="rmsd2d_heatmap"]');
+  const label = document.getElementById('studioRmsd2DMetricLabel');
+  if (checkbox) {
+    checkbox.disabled = !hasData;
+    if (!hasData) checkbox.checked = false;
+  }
+  label?.classList.toggle('studio-lddt-unavailable', !hasData);
+  if (!hasData && document.getElementById('analysisType')?.value === 'rmsd2d_heatmap') {
+    document.getElementById('analysisType').value = 'rmsd';
+    onAnalysisChange(false);
+  }
+}
+
+function getRmsd2DHeatmapSelection(yUnit = document.getElementById('yUnit')?.value || 'nm') {
+  const data = trajectoryRmsd2DHeatmapData;
+  if (!data || !data.matrix || !data.size || data.times.length !== data.size) return null;
+  const targetUnit = yUnit === 'A' ? 'Å' : (yUnit === 'nm' ? 'nm' : data.unit);
+  const scale = data.unit === targetUnit ? 1 : (data.unit === 'nm' && targetUnit === 'Å' ? 10 : 0.1);
+  const z = new Array(data.size);
+  let max = 0;
+  for (let i = 0; i < data.size; i++) {
+    const row = new Array(data.size);
+    for (let j = 0; j < data.size; j++) {
+      const value = data.matrix[i * data.size + j] * scale;
+      row[j] = value;
+      if (value > max) max = value;
+    }
+    z[i] = row;
+  }
+  return { data, z, unit: targetUnit, zmax: max > 0 ? max : 0.001 };
+}
+
+function getRmsd2DTimeAxisRange(data) {
+  if (!data || !Array.isArray(data.times) || data.times.length < 2) return undefined;
+  const start = Number.isFinite(data.timeRangeNs?.start) ? data.timeRangeNs.start : Number(data.times[0]);
+  const end = Number.isFinite(data.timeRangeNs?.end) ? data.timeRangeNs.end : Number(data.times[data.times.length - 1]);
+  return Number.isFinite(start) && Number.isFinite(end) && end > start ? [start, end] : undefined;
+}
+
+function createRmsd2DHeatmapTrace(selection, xaxis = 'x', yaxis = 'y', domain = null) {
+  const trace = {
+    type: 'heatmap', x: selection.data.times, y: selection.data.times, z: selection.z,
+    xaxis, yaxis, zmin: 0, zmax: selection.zmax,
+    colorscale: [[0, '#2166ac'], [0.5, '#f7f7f7'], [1, '#b2182b']],
+    showscale: true,
+    colorbar: {
+      title: { text: `RMSD (${selection.unit})`, side: 'right', font: { size: domain ? 7 : 10 } },
+      thickness: domain ? 7 : 12,
+      len: domain ? Math.max(0.18, domain.y[1] - domain.y[0] - 0.04) : 0.88,
+      x: domain ? domain.x[1] + 0.012 : 1.03, xanchor: 'left',
+      y: domain ? (domain.y[0] + domain.y[1]) / 2 : 0.5, yanchor: 'middle',
+      tickfont: { size: domain ? 6 : 9 }, outlinewidth: 0
+    },
+    hovertemplate: 'Frame X: %{x:.3f} ns<br>Frame Y: %{y:.3f} ns<br>RMSD: %{z:.3f} ' + selection.unit + '<extra></extra>'
+  };
+  return trace;
+}
+
+function renderAnalysisRmsd2DHeatmap() {
+  const card = document.getElementById('analysisRmsd2DCard');
+  const plot = document.getElementById('analysisRmsd2DHeatmap');
+  const status = document.getElementById('analysisRmsd2DStatus');
+  if (!card || !plot) return;
+  const selected = document.getElementById('analysisType')?.value === 'rmsd2d_heatmap';
+  card.style.display = selected ? 'block' : 'none';
+  if (!selected) {
+    if (window.Plotly) Plotly.purge(plot);
+    return;
+  }
+  const selection = getRmsd2DHeatmapSelection();
+  if (!selection) {
+    if (status) status.textContent = t('analysisRmsd2DNoData');
+    if (window.Plotly) Plotly.purge(plot);
+    return;
+  }
+  const data = selection.data;
+  const start = Number.isFinite(data.timeRangeNs?.start) ? data.timeRangeNs.start.toFixed(2) : '—';
+  const end = Number.isFinite(data.timeRangeNs?.end) ? data.timeRangeNs.end.toFixed(2) : '—';
+  if (status) status.textContent = t('analysisRmsd2DAvailable')(data.size, data.nAtoms, data.stride, start, end, selection.unit);
+  const trace = createRmsd2DHeatmapTrace(selection, 'x', 'y', null);
+  const axisRange = getRmsd2DTimeAxisRange(data);
+  Plotly.react(plot, [trace], {
+    margin: { l: 82, r: 118, t: 18, b: 68 },
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { color: '#cbd5e1', size: 10 },
+    xaxis: {
+      title: 'Time (ns)', ...(axisRange ? { range: axisRange, autorange: false } : {}),
+      scaleanchor: 'y', scaleratio: 1, constrain: 'domain', automargin: true, gridcolor: '#334155'
+    },
+    yaxis: {
+      title: 'Time (ns)', ...(axisRange ? { range: axisRange, autorange: false } : {}),
+      automargin: true, gridcolor: '#334155'
+    },
+    height: 560, autosize: true
+  }, { responsive: true, displaylogo: false });
+}
+
+function renderRmsd2DHeatmap(data) {
+  trajectoryRmsd2DHeatmapData = data && data.times?.length >= 2 && data.matrix?.length === data.size * data.size ? data : null;
+  updateRmsd2DControls();
+  renderAnalysisRmsd2DHeatmap();
+  if (state.topPage === 'studio') renderStudio();
+}
+
+function localizedTrajectoryDescription(file) {
+  const name = String(file?.filename || '').toLowerCase();
+  if (/^rmsd_backbone_/.test(name)) return tn('RMSD do backbone proteico (N, CA, C)', 'Protein backbone RMSD (N, CA, C)');
+  if (/^rmsd_ligante_/.test(name)) return tn('RMSD do ligante', 'Ligand RMSD');
+  if (/^gyrate_/.test(name)) return tn('Raio de giro da proteína (massa-ponderado)', 'Protein radius of gyration (mass-weighted)');
+  if (/^rmsf_/.test(name)) {
+    const chain = /_chain([a-z0-9]+)_/i.exec(name)?.[1];
+    return tn(`RMSF por resíduo${chain ? ` · cadeia ${chain.toUpperCase()}` : ''}`, `Per-residue RMSF${chain ? ` · chain ${chain.toUpperCase()}` : ''}`);
+  }
+  if (/^frequencia_contatos_/.test(name)) return tn('Frequência de contatos proteína–ligante', 'Protein–ligand contact frequency');
+  if (/^mean_lddt_.*\.csv$/.test(name)) return tn('Mean Cα-lDDT por resíduo em toda a trajetória', 'Per-residue Mean Cα-lDDT over the full trajectory');
+  if (/^rmsd2d_backbone_.*\.csv$/.test(name)) return tn('Matriz RMSD 2D todos-contra-todos do backbone (N, CA, C)', 'All-against-all Backbone RMSD 2D matrix (N, CA, C)');
+  if (/^mean_lddt_.*\.pdb$/.test(name)) return tn('PDB com Mean Cα-lDDT no campo B-factor', 'PDB with Mean Cα-lDDT in the B-factor field');
+  if (name === 'ref.pdb') return tn('Estrutura de referência para mapeamento', 'Reference structure for residue mapping');
+  return tn(file?.description || t('trajRefPdb'), file?.description || t('trajRefPdb'));
+}
+
 function renderTrajectoryResults(files) {
+  if (!files.length) renderLddtHeatmap(null);
   const list = document.getElementById('trajectoryResultList');
   const preview = document.getElementById('trajectoryPreview');
   list.replaceChildren();
   preview.style.display = 'none';
   preview.textContent = '';
   document.getElementById('trajectoryZipBtn').disabled = !files.length || typeof JSZip === 'undefined';
-  document.getElementById('trajectoryContinueBtn').disabled = !trajectoryResultsImported;
+  document.getElementById('trajectoryContinueBtn').disabled = !hasTrajectoryAnalysisResults();
 
   if (!files.length) {
     const empty = document.createElement('div');
@@ -7401,7 +8667,7 @@ function renderTrajectoryResults(files) {
     const name = document.createElement('strong');
     name.textContent = file.filename;
     const description = document.createElement('span');
-    description.textContent = `${file.description || t('trajRefPdb')} · ${file.points ?? '—'} ${tn('pontos', 'points')}`;
+    description.textContent = `${localizedTrajectoryDescription(file)} · ${file.points ?? '—'} ${tn('pontos', 'points')}`;
     meta.append(name, description);
 
     const actions = document.createElement('div');
@@ -7422,13 +8688,29 @@ function renderTrajectoryResults(files) {
     actions.append(previewButton, downloadButton);
     row.append(meta, actions);
     list.appendChild(row);
+
+    if (/^mean_lddt_.*\.pdb$/i.test(file.filename)) {
+      const help = document.createElement('div');
+      help.className = 'trajectory-pymol-help';
+      const heading = document.createElement('strong');
+      heading.textContent = tn('Colorir a estrutura pelo Mean lDDT no PyMOL', 'Color the structure by Mean lDDT in PyMOL');
+      const objectName = file.filename.replace(/\.pdb$/i, '').replace(/[^A-Za-z0-9_]/g, '_');
+      const note = document.createElement('p');
+      note.textContent = tn(`O Mean Cα-lDDT está no campo B-factor. Após carregar este PDB no PyMOL, execute o comando abaixo; o nome do objeto esperado é ${objectName}.`, `Mean Cα-lDDT is stored in the B-factor field. After loading this PDB in PyMOL, run the command below; the expected object name is ${objectName}.`);
+      const commands = `spectrum b, red_yellow_green, ${objectName}, minimum=0, maximum=100`;
+      const code = document.createElement('pre');
+      code.className = 'trajectory-command';
+      code.textContent = commands;
+      help.append(heading, note, code);
+      list.appendChild(help);
+    }
   });
 }
 
 function downloadTrajectoryFile(index) {
   const file = trajectoryGeneratedFiles[index];
   if (!file) return;
-  const type = /\.pdb$/i.test(file.filename) ? 'chemical/x-pdb' : 'text/plain;charset=utf-8';
+  const type = /\.pdb$/i.test(file.filename) ? 'chemical/x-pdb' : (/\.csv$/i.test(file.filename) ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8');
   PlotMDModules.Export.downloadText(file.content, file.filename, type, 700);
 }
 
@@ -7441,7 +8723,7 @@ async function downloadTrajectoryZip() {
     const blob = await zip.generateAsync({ type: 'blob' });
     const name = (document.getElementById('trajectorySystemName').value.trim() || 'system').replace(/[^A-Za-z0-9_.-]+/g, '_');
     const replica = document.getElementById('trajectoryReplicaId').value.trim() || '1';
-    PlotMDModules.Export.downloadBlob(blob, `xvg_${name}_rep${replica}.zip`, 700);
+    PlotMDModules.Export.downloadBlob(blob, `MolDynLab_results_${name}_rep${replica}.zip`, 700);
   } catch (error) {
     setTrajectoryStatus(tn('Não foi possível gerar o ZIP: ', 'Could not generate ZIP: ') + (error.message || 'unknown error'), 'error');
   }
@@ -7462,6 +8744,8 @@ function clearTrajectoryProcessorState() {
   trajectorySelectedXtc = null;
   trajectoryGeneratedFiles = [];
   trajectoryResultsImported = false;
+  renderLddtHeatmap(null);
+  renderRmsd2DHeatmap(null);
   const input = document.getElementById('trajectoryFilesInput');
   if (input) input.value = '';
   const structureLabel = document.getElementById('trajectoryStructureName');
@@ -7531,6 +8815,6 @@ renderAnalysisMetadata();
 renderDatasetManager();
 
 </script>
-<!-- MolDynLab v2.0 | Analysis toolbar kept on one row; differential reference selector moved below navigation. -->
+<!-- MolDynLab v2.1 | Analysis toolbar kept on one row; differential reference selector moved below navigation. -->
 </body>
 </html>

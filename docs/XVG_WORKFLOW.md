@@ -15,6 +15,10 @@ This is the most suitable workflow when the goal is to compare several systems o
 5. Use the dataset-management and plotting controls to compare the selected datasets.
 6. Export figures or session information as needed.
 
+## Coordinate-dependent analyses
+
+Mean Cα-lDDT and RMSD 2D are calculated from XTC coordinates using a matching PDB/GRO structure in the **Process XTC** workflow. A conventional RMSD XVG contains a time series relative to one reference and does not contain the coordinates needed to reconstruct an all-against-all RMSD matrix. The lDDT calculation likewise requires Cα coordinates and a structural reference. These coordinate-dependent analyses cannot be generated from ordinary XVG files alone.
+
 ## Input quality
 
 Before comparing datasets, verify that they represent equivalent observables. In particular, check:

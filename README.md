@@ -1,10 +1,10 @@
 # MolDynLab
 
-**MolDynLab v2.0** is a browser-based tool for analyzing and visualizing molecular dynamics (MD) simulation data, with workflows designed for structural biology research.
+**MolDynLab v2.1** is a browser-based tool for analyzing and visualizing molecular dynamics (MD) simulation data, with workflows designed for structural biology research.
 
 The application brings together analysis of precomputed GROMACS `.xvg` data and optional processing of prepared GROMACS `.xtc` trajectories. It is distributed as a single HTML application and does not require a dedicated backend server.
 
-> **Version:** 2.0  
+> **Version:** 2.1  
 > **Repository:** https://github.com/jstangarlin/MolDynLab
 
 ## Main capabilities
@@ -13,11 +13,13 @@ The application brings together analysis of precomputed GROMACS `.xvg` data and 
 - **RMSF** analysis, including per-chain workflows where supported by the selected input.
 - **Radius of gyration (Rg)** analysis.
 - **Contact frequency** analysis.
+- **Mean Cα-lDDT** over an XTC trajectory, with per-residue CSV/PDB output and heatmaps for total, intra-chain, inter-chain, and selected chain-pair interfaces.
+- **RMSD 2D (Backbone)** pairwise all-against-all heatmap, calculated from XTC coordinates and exported as a numerical CSV matrix.
 - Import and compare multiple XVG datasets, including datasets from different systems or replicas.
 - Optional XTC trajectory processing in the browser. The XTC workflow processes one system/replica at a time.
 - Dataset management, scientific data validation, analysis metadata, session export, and figure export tools.
 
-The available analyses and controls depend on the input format. See the workflow documentation before preparing data.
+The available analyses and controls depend on the input format. Mean Cα-lDDT and RMSD 2D require XTC coordinates and a matching PDB/GRO structure; they cannot be reconstructed from a conventional single-series RMSD XVG file. See the workflow documentation before preparing data.
 
 ## Windows Desktop option
 
@@ -29,7 +31,7 @@ Requirements: Windows 10/11, Microsoft Edge or Google Chrome, and internet acces
 
 ## Getting started
 
-1. Download `app/MolDynLab_v2.0.html` from this repository.
+1. Download `app/MolDynLab_v2.1.html` from this repository.
 2. Open the HTML file in a modern desktop browser.
 3. Load your XVG analysis files, or use the XTC workflow with a prepared trajectory and its matching structure file.
 
@@ -54,7 +56,7 @@ For XTC analysis, the trajectory must already be prepared and must match the acc
 
 ## Project status
 
-This repository contains the v2.0 application and its initial documentation. The software is under active development. Please report reproducible bugs and feature requests through the GitHub issue tracker.
+This repository contains the v2.1 application and its workflow and methods documentation. The software is under active development. Please report reproducible bugs and feature requests through the GitHub issue tracker.
 
 ## License
 

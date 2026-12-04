@@ -10,7 +10,7 @@ No Python environment, GROMACS installation, or backend server is required to op
 ## Launch
 
 1. Open the repository's `app/` directory.
-2. Download `MolDynLab_v2.0.html`.
+2. Download `MolDynLab_v2.1.html`.
 3. Open the downloaded file in a supported desktop browser.
 4. Import the XVG files you want to analyze, or open the XTC workflow if you have a prepared trajectory and matching structure file.
 
